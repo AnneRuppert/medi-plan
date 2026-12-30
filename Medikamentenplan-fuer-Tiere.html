@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="copyright" content="© 2026 Anne Ruppert. Lizenz: GNU AGPL v3.0">
+<link rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">
+<!--
+Medikamentenplan für Tiere
+Copyright (C) 2026 Anne Ruppert
+SPDX-License-Identifier: AGPL-3.0-only
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+The full license text is included in this file. See also https://www.gnu.org/licenses/.
+-->
+<title>Medikamentenplan für Tiere</title>
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#1a1610);--card:light-dark(#fff,#262017);--ink:light-dark(#2a2118,#f3ead9);--mut:light-dark(#6b5f50,#b5a892);--line:light-dark(#e8ddc8,#3a3126);--gold:light-dark(#d4951a,#e8b04a);--full:light-dark(#178a68,#2fb98d);--fade:light-dark(#a9dcc8,#2c5a4a);--weak:light-dark(#f2b48c,#8a4f2c);--gap:light-dark(#c93a2d,#ef6b5e);--sleep:light-dark(rgba(40,50,90,.12),rgba(140,160,255,.14));--tr:light-dark(#f4eee2,#1f1a13);--ok:light-dark(#0b5e45,#7ee0b8);--bad:light-dark(#8b3fc4,#c99af0);--wish:light-dark(#8a5a00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;overflow-wrap:anywhere}
+h2{font-size:23px}
+button,.file{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:600}
+.pri{background:var(--gold);border-color:var(--gold);color:#2a1d05;font-weight:800}
+input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--mut);border-radius:8px;min-height:44px;padding:6px 10px;width:100%}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--gold);flex:none;margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+header{background:var(--gold);color:#2a1d05;padding:22px 0 20px}
+header h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+header p{margin:8px 0 0;font-size:18px;font-weight:700}
+.hb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+header button{background:#2a1d05;border-color:#2a1d05;color:#fff;font-weight:800}
+header button:focus-visible{outline-color:#2a1d05}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+.box>p{margin:6px 0 10px;color:var(--mut);font-size:15px}
+.slh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sl-s{margin:10px 0 0;font-weight:700}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#bar{position:sticky;top:8px;z-index:5;max-height:45vh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;padding:12px 16px;border-radius:12px;border:2px solid var(--gold);background:var(--card)}
+#bar span{flex:1 1 220px;overflow-wrap:anywhere}
+#alarm{border:3px solid var(--gap)}
+#guide ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:14px}
+#guide li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px}
+#guide li::before{content:counter(n);grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1d05;font-weight:800;display:grid;place-items:center}
+#guide li b{align-self:center;font-size:17px}#guide li span{color:var(--mut)}
+#exb{border:3px solid var(--gold)}#exb p{color:var(--ink)}
+#sort{margin-top:12px}#sort[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1d05}
+#ordl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-weight:700;overflow-wrap:anywhere}
+#ordl{margin-top:12px}#ordl button{width:52px;padding:0;font-size:20px}button:disabled{opacity:.35;cursor:default}
+#swbox{margin-top:12px}
+#pins{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--tr)}
+#pins span{flex:1 1 220px}
+#diag h3{margin:14px 0 4px;font-size:18px}#diag p{margin:4px 0;color:var(--mut);font-size:15px}
+.pre{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--tr);font-weight:600}
+#hw{color:var(--gap);font-weight:800;font-size:17px}.ch:disabled{opacity:.55}
+#lic,#where,#gw{color:var(--ink)}.pre small{margin-bottom:2px}.pre .pw{color:var(--wish);font-weight:700;margin-top:4px}
+#near{border:3px solid var(--wish)}
+#near h2{color:var(--wish)}
+#alarm h2{color:var(--gap)}
+#alarm p{color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+#plan li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:17px}
+#plan li:first-child{border-top:0}
+#plan time{font-weight:800;padding-top:3px}
+#plan div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#plan small{color:var(--mut);font-size:14px;display:block}
+#plan .bad{color:var(--bad);font-weight:800}
+#plan button{font-size:14px;padding:4px 10px;flex:none}
+#plan button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.ax,.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.ax{margin-top:12px}
+.tk{position:relative;height:20px;font-size:13px;color:var(--mut)}
+.tk span{position:absolute;transform:translateX(-50%)}
+.row{margin-top:16px}
+.row b{font-size:14px;line-height:1.15;display:block;overflow-wrap:anywhere}
+.row small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.tr{position:relative;height:34px}
+.lay{position:absolute;inset:0;border-radius:6px;background:var(--tr);overflow:hidden}
+.lay i{position:absolute;top:0;bottom:0}
+.sl{background:var(--sleep)}.l3{background:var(--full)}.l2{background:var(--fade)}.l1{background:var(--weak)}.l0{background:var(--gap)}
+.k{position:absolute;top:-8px;bottom:-8px;width:32px;margin-left:-16px;touch-action:none;cursor:grab;z-index:2}
+.k::after{content:"";position:absolute;left:11px;width:10px;top:4px;bottom:4px;border-radius:5px;background:var(--c);box-shadow:0 0 0 2px var(--card)}
+.k.on::after{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--gold)}
+.bub{position:absolute;top:-32px;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:14px;font-weight:800;padding:2px 8px;border-radius:6px;pointer-events:none;z-index:3}
+.sel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.sel span{font-weight:800;flex:1 1 260px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--mut)}
+.leg span::before{content:"";display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.it b,.it p{overflow-wrap:anywhere}.it p{margin:0}
+.it small{display:block;color:var(--mut);font-size:14px}
+.it .hint{color:var(--wish)}
+.it .pb{color:var(--gap);font-weight:700}.it .pw{color:var(--wish);font-weight:700}
+.it .ac{display:flex;flex-wrap:wrap;gap:6px}
+.it .ac button{font-size:14px;padding:4px 10px}
+.it.off p,.it.off b{color:var(--mut)}
+.ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--card);background:var(--full)}
+.ic.v{background:var(--gap)}.ic.w{background:var(--wish)}.ic.z{background:var(--mut)}
+.own{grid-column:2/4;margin-top:4px}
+.own li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:4px 0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.own .ic{width:20px;height:20px;font-size:13px}
+.own .lk{display:flex;gap:4px 18px}
+.own .lk button{border:0;background:none;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#meds .ac{align-self:start}
+@media(max-width:560px){.own{grid-column:1/4}.it .ac{grid-column:2/4}#meds .ac{grid-column:1/4;margin:4px 0;display:grid;grid-template-columns:1fr 1fr}#meds .snk{grid-column:1/4}.ax,.row{grid-template-columns:104px minmax(0,1fr)}}
+.sw{position:relative;display:block;width:44px;height:44px;cursor:pointer}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sw span{position:absolute;left:0;top:10px;width:42px;height:24px;border-radius:12px;background:var(--mut)}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--card)}
+.sw input:checked+span{background:var(--gold)}.sw input:checked+span::after{left:21px}
+.sw input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.file{display:inline-flex;align-items:center;position:relative}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}
+.note{font-size:14px;color:var(--mut);margin:16px 0 40px;max-width:70ch}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label,dialog fieldset{display:block;margin-top:14px;font-weight:700}
+dialog fieldset{border:0;padding:0;margin-inline:0}
+dialog legend{padding:0}
+dialog label.c{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;margin-top:2px}
+dialog small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}
+dialog .q{margin:16px 0 6px;font-weight:700}
+.chs{display:flex;flex-wrap:wrap;gap:8px}.chs.big{display:grid}.chs.duo{display:grid;grid-template-columns:1fr 1fr}
+.ch{min-height:44px;padding:6px 14px;overflow-wrap:anywhere;max-width:100%}.big .ch{text-align:left;padding:12px 14px;font-size:17px}
+.ch small{color:inherit!important;opacity:.8}.ch[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1d05;font-weight:800}
+.snk{grid-column:2/4;display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}dialog .pw{color:var(--wish);font-weight:700}
+.hmin{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog .hmin label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}.hmin input{width:3.4em;flex:none;font-size:20px;text-align:center}
+.alt .ch{padding:8px 14px;font-size:16px;font-weight:600}
+.bk{margin-top:2px}.bk button{border:0;background:none;padding:6px 0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.ft .pre{max-height:26vh;overflow:auto}.ft{position:sticky;bottom:-18px;margin:16px -18px -18px;padding:2px 18px 18px;background:var(--card);border-top:1px solid var(--line)}
+#err{color:var(--gap);font-weight:700;margin:12px 0 0}
+.row.wk{margin-top:10px}.wk .tr{height:40px}.wkt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 4px;padding-bottom:14px;border-bottom:1px solid var(--line)}.wkt span{flex:1 1 180px;font-size:15px;line-height:1.35}.wkt button{font-size:15px}
+.go{color:inherit;display:inline-block;padding:5px 0;text-decoration:underline;text-decoration-color:var(--mut);text-decoration-thickness:1px;text-underline-offset:4px}
+#meds>li:focus{outline:none}.hit{animation:hit 2.5s ease-out}@keyframes hit{0%,40%{box-shadow:0 0 0 6px var(--card),0 0 0 9px var(--gold)}100%{box-shadow:0 0 0 6px transparent,0 0 0 9px transparent}}
+.grp{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0 12px;cursor:pointer}.wkt .grp{flex:1 1 100%;margin:0}.wkt .grp span{flex:1}#aim-t{flex:1 1 100%;font-size:14px;color:var(--mut)}#aim-t:empty{display:none}.chs+label{margin-top:8px}#f-fo label{font-weight:600;font-size:15px}#f-st{width:8em;margin-bottom:8px}#lic summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:600}#lic pre{margin:0;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.5 ui-monospace,Consolas,monospace;color:var(--ink)}#lic small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:6px}#lic a,.note a{color:inherit;text-underline-offset:3px}.lv{margin:10px 0 12px;color:var(--mut);font-size:15px;display:grid;gap:4px}.lv b{color:var(--ink)}.dz{grid-column:1/4;margin:4px 0}.dz small{margin-bottom:6px}.dz button{font-size:15px;padding:4px 12px}.dz button[aria-pressed=true]{border-color:var(--full);border-width:2px}.dz button[aria-pressed=false]{color:var(--mut);border-style:dashed;border-color:var(--mut)}.aus s{color:var(--mut)}.k.vi::before{content:"!";position:absolute;left:7px;top:-7px;width:18px;height:18px;border-radius:50%;background:var(--c);color:var(--card);font:800 13px/18px system-ui,sans-serif;text-align:center;z-index:1;box-shadow:0 0 0 2px var(--card)}
+.vt{display:inline-block;font-size:12px;font-weight:800;line-height:1.3;padding:2px 7px;border-radius:6px;color:var(--card);background:var(--wish)}.vt.v2{background:var(--bad)}.vt.v3{background:var(--gap)}
+#tv{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}#tv:empty{display:none}#tv h3{font-size:17px}#tv li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;line-height:1.35;overflow-wrap:anywhere}#tv li .vt{justify-self:start}#tv small{display:block;color:var(--mut);font-size:14px}.vok{margin:0;font-weight:700;color:var(--ok)}
+.grp small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+@media print{.go{text-decoration:none}header{background:none;color:#000;padding:0}header button,#bar,.noprint,.ac,#plan button,.file,button{display:none!important}.box{border:0;padding:0;break-inside:avoid}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div id="app">
+<noscript><p style="padding:16px;font-size:18px"><b>Diese Vorschau kann den Plan nicht starten.</b> Bitte öffne die Datei in einem Internetbrowser wie Chrome, Firefox, Edge oder Safari auf dem Computer.</p></noscript>
+<header><div class="wrap">
+<h1 id="ttl"></h1>
+<p id="sum" role="status"></p>
+<div class="hb noprint"><button id="calc">Beste Zeiten berechnen</button><button id="help" aria-expanded="false">Anleitung</button></div>
+</div></header>
+<main class="wrap">
+<div id="bar" class="noprint" hidden><span id="msg" role="status"></span><button id="mact" hidden></button><button id="undo">Rückgängig</button><button id="hide" aria-label="Meldung schließen">✕</button></div>
+<section class="box" id="exb" hidden><h2>Das ist ein Beispiel</h2><p>Alle Mittel und Zeiten sind erfunden und keine Empfehlung. Probier ruhig alles aus, das Beispiel wird nicht gespeichert.</p><button class="pri" id="own">Eigenen Plan beginnen</button></section>
+<section class="box noprint" id="guide" hidden><h2>So geht es</h2>
+<ol><li><b>Mittel eintragen</b><span>Medikamente, Nahrungsergänzung und auch das Futter, jeweils mit der Zahl der Gaben am Tag.</span></li>
+<li><b>Bedingungen festlegen</b><span>Tippe beim Mittel auf „+ Bedingung“ und dann an, was gelten soll, zum Beispiel „30 Min. vor Futter“ oder „abends“. Unter „Schlafenszeit“ legst du fest, wann gar nichts gegeben wird.</span></li>
+<li><b>Zeiten ablesen</b><span>Der Plan sucht nach jeder Änderung von selbst passende Uhrzeiten. Passt etwas nicht zusammen, zeigt er, woran es liegt.</span></li>
+<li><b>Anpassen und weitergeben</b><span>In der Zeitleiste lässt sich jede Gabe verschieben. Unten kannst du den Plan herunterladen oder kopieren, in der heruntergeladenen Datei auch drucken.</span></li></ol>
+<p class="pre" id="gw" hidden>Die Pläne bleiben nur in diesem Browser auf diesem Gerät. Sichere wichtige Pläne unten als Datei.</p>
+<div class="acts"><button class="pri" id="first">Erstes Mittel eintragen</button><button id="demo">Beispiel ansehen</button></div></section>
+<section class="box noprint" id="who"><label for="pname"><b>Für welches Tier ist der Plan?</b></label><input id="pname" maxlength="80" autocomplete="off" placeholder="z. B. Name des Tieres">
+<div id="swbox" hidden><label for="plans"><b>Gespeicherte Pläne</b></label><select id="plans"></select></div>
+<div class="acts"><button id="newp">+ Plan für ein weiteres Tier</button></div></section>
+<section class="box" id="alarm" hidden><h2>Das passt nicht alles zusammen</h2><p>Mit diesen Zeiten sind Muss-Bedingungen verletzt. Bitte übernimm sie nicht einfach. Darunter steht, welche Änderung helfen würde.</p><ul id="alist"></ul><div id="diag" class="noprint"></div></section>
+<section class="box" id="near" hidden><h2>Abstand ist nicht 12 Stunden</h2><ul id="nlist"></ul></section>
+<section class="box noprint full"><div class="slh"><h2 id="slt">Schlafenszeit</h2><label class="sw"><input type="checkbox" id="sl-on" aria-labelledby="slt"><span></span></label></div>
+<p>In dieser Zeit wird nichts gegeben. Das gilt für alles: Medikamente, Nahrungsergänzung und Futter.</p>
+<div class="two"><label for="sl-a"><b>Von</b><input type="time" id="sl-a"></label><label for="sl-b"><b>Bis</b><input type="time" id="sl-b"></label></div><p id="sl-s" role="status"></p></section>
+<section class="box noprint full"><h2>Zeitleiste</h2>
+<p>Du kannst jeden Strich mit dem Finger verschieben. Eine verschobene Zeit bleibt fest, bis du sie im Tagesplan wieder löst.</p>
+<label class="grp" id="grp-l"><input type="checkbox" id="grp"><span><b>Alle Gaben eines Mittels gemeinsam verschieben</b><small>Die Abstände bleiben gleich. Gilt nicht für Futter.</small></span></label>
+<div class="ax"><span></span><div class="tk" id="ax"></div></div>
+<div id="rows"></div>
+<div id="tv" role="status"></div>
+<div class="sel"><span id="selt"></span><button id="earl">◀ früher</button><button id="late">später ▶</button></div>
+<div class="leg"><span class="lg" style="--c:var(--full)">Volle Wirkung</span><span class="lg" style="--c:var(--fade)">Lässt nach</span><span class="lg" style="--c:var(--weak)">Lässt deutlich nach</span><span class="lg" style="--c:var(--gap)">Zeile „Wirkung“: keins wirkt oder nur noch schwach</span><span style="--c:var(--sleep)">Schlafenszeit</span><span style="--c:var(--ok)">Strich: passt</span><span style="--c:var(--gap)">Strich mit !: verletzt „zwingend“</span><span style="--c:var(--bad)">Strich mit !: verletzt „muss“</span><span style="--c:var(--wish)">Strich mit !: Wunsch nicht erfüllt</span><span style="--c:var(--gold)">Strich: Futter</span></div>
+</section>
+<section class="box noprint full"><div class="hd"><h2>Medikamente, Nahrungsergänzung und Futter</h2><button class="pri" id="addm">+ Hinzufügen</button></div>
+<button id="sort" aria-pressed="false">Reihenfolge ändern</button>
+<p id="medp">Mit „Ausschalten“ lässt du ein Mittel zeitweise weg, seine Angaben bleiben gespeichert. Jede Bedingung kannst du direkt darunter ändern oder löschen. Nach jeder Änderung werden die Zeiten neu berechnet.</p><ul id="ordl" hidden></ul><ul id="meds"></ul></section>
+<section class="box full"><h2>Tagesplan</h2><div id="pins" class="noprint" hidden><span id="pint"></span><button id="unpin">Alle lösen und neu berechnen</button></div><p id="hw" role="alert" hidden>Eine zwingende Bedingung ist verletzt. Diese Zeiten nicht verwenden.</p><ul id="plan"></ul></section>
+<section class="box full"><div class="hd"><h2>Alle Bedingungen</h2><button class="pri" id="addc">+ Hinzufügen</button></div>
+<ul class="lv"><li><b>Zwingend:</b> geht vor allem anderen, keine Minute Abweichung.</li><li><b>Muss:</b> wird eingehalten. Nur wenn sich Bedingungen widersprechen, kann es verletzt sein. Dann warnt der Plan.</li><li><b>Wunsch:</b> wird erfüllt, wenn es passt. Alles andere geht vor.</li></ul><ul id="conds"></ul></section>
+<section class="box noprint"><h2>Sichern und weitergeben</h2>
+<p id="where"></p>
+<div class="acts"><button id="save" class="pri">Diesen Plan als Datei herunterladen</button><button id="saveb">Leere Datei zum Weitergeben</button><label class="file">Plan aus Datei laden<input type="file" id="load" accept=".html,text/html"></label><button id="copy">Tagesplan kopieren</button><button id="print">Drucken</button><button id="empty">Diesen Plan löschen</button></div>
+<div class="pre" id="lic">© 2026 Anne Ruppert<br>Lizenz: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">GNU AGPL v3.0</a><small>GNU Affero General Public License, Version 3. Kurz gesagt: Du darfst das Tool nutzen, weitergeben und verändern. Gibst du es weiter, auch verändert, müssen diese Lizenz, der Urheberhinweis und der Quelltext dabei bleiben. Wer eine veränderte Fassung über das Internet nutzbar macht, muss auch deren Quelltext anbieten. Der Quelltext steckt in dieser Datei. Es gibt keine Gewährleistung, soweit das Gesetz das zulässt. Es gilt der englische Lizenztext.</small><details><summary>Vollständigen Lizenztext anzeigen (Englisch)</summary><pre tabindex="0">                    GNU AFFERO GENERAL PUBLIC LICENSE
+                       Version 3, 19 November 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+                            Preamble
+
+  The GNU Affero General Public License is a free, copyleft license for
+software and other kinds of works, specifically designed to ensure
+cooperation with the community in the case of network server software.
+
+  The licenses for most software and other practical works are designed
+to take away your freedom to share and change the works.  By contrast,
+our General Public Licenses are intended to guarantee your freedom to
+share and change all versions of a program--to make sure it remains free
+software for all its users.
+
+  When we speak of free software, we are referring to freedom, not
+price.  Our General Public Licenses are designed to make sure that you
+have the freedom to distribute copies of free software (and charge for
+them if you wish), that you receive source code or can get it if you
+want it, that you can change the software or use pieces of it in new
+free programs, and that you know you can do these things.
+
+  Developers that use our General Public Licenses protect your rights
+with two steps: (1) assert copyright on the software, and (2) offer
+you this License which gives you legal permission to copy, distribute
+and/or modify the software.
+
+  A secondary benefit of defending all users' freedom is that
+improvements made in alternate versions of the program, if they
+receive widespread use, become available for other developers to
+incorporate.  Many developers of free software are heartened and
+encouraged by the resulting cooperation.  However, in the case of
+software used on network servers, this result may fail to come about.
+The GNU General Public License permits making a modified version and
+letting the public access it on a server without ever releasing its
+source code to the public.
+
+  The GNU Affero General Public License is designed specifically to
+ensure that, in such cases, the modified source code becomes available
+to the community.  It requires the operator of a network server to
+provide the source code of the modified version running there to the
+users of that server.  Therefore, public use of a modified version, on
+a publicly accessible server, gives the public access to the source
+code of the modified version.
+
+  An older license, called the Affero General Public License and
+published by Affero, was designed to accomplish similar goals.  This is
+a different license, not a version of the Affero GPL, but Affero has
+released a new version of the Affero GPL which permits relicensing under
+this license.
+
+  The precise terms and conditions for copying, distribution and
+modification follow.
+
+                       TERMS AND CONDITIONS
+
+  0. Definitions.
+
+  "This License" refers to version 3 of the GNU Affero General Public License.
+
+  "Copyright" also means copyright-like laws that apply to other kinds of
+works, such as semiconductor masks.
+
+  "The Program" refers to any copyrightable work licensed under this
+License.  Each licensee is addressed as "you".  "Licensees" and
+"recipients" may be individuals or organizations.
+
+  To "modify" a work means to copy from or adapt all or part of the work
+in a fashion requiring copyright permission, other than the making of an
+exact copy.  The resulting work is called a "modified version" of the
+earlier work or a work "based on" the earlier work.
+
+  A "covered work" means either the unmodified Program or a work based
+on the Program.
+
+  To "propagate" a work means to do anything with it that, without
+permission, would make you directly or secondarily liable for
+infringement under applicable copyright law, except executing it on a
+computer or modifying a private copy.  Propagation includes copying,
+distribution (with or without modification), making available to the
+public, and in some countries other activities as well.
+
+  To "convey" a work means any kind of propagation that enables other
+parties to make or receive copies.  Mere interaction with a user through
+a computer network, with no transfer of a copy, is not conveying.
+
+  An interactive user interface displays "Appropriate Legal Notices"
+to the extent that it includes a convenient and prominently visible
+feature that (1) displays an appropriate copyright notice, and (2)
+tells the user that there is no warranty for the work (except to the
+extent that warranties are provided), that licensees may convey the
+work under this License, and how to view a copy of this License.  If
+the interface presents a list of user commands or options, such as a
+menu, a prominent item in the list meets this criterion.
+
+  1. Source Code.
+
+  The "source code" for a work means the preferred form of the work
+for making modifications to it.  "Object code" means any non-source
+form of a work.
+
+  A "Standard Interface" means an interface that either is an official
+standard defined by a recognized standards body, or, in the case of
+interfaces specified for a particular programming language, one that
+is widely used among developers working in that language.
+
+  The "System Libraries" of an executable work include anything, other
+than the work as a whole, that (a) is included in the normal form of
+packaging a Major Component, but which is not part of that Major
+Component, and (b) serves only to enable use of the work with that
+Major Component, or to implement a Standard Interface for which an
+implementation is available to the public in source code form.  A
+"Major Component", in this context, means a major essential component
+(kernel, window system, and so on) of the specific operating system
+(if any) on which the executable work runs, or a compiler used to
+produce the work, or an object code interpreter used to run it.
+
+  The "Corresponding Source" for a work in object code form means all
+the source code needed to generate, install, and (for an executable
+work) run the object code and to modify the work, including scripts to
+control those activities.  However, it does not include the work's
+System Libraries, or general-purpose tools or generally available free
+programs which are used unmodified in performing those activities but
+which are not part of the work.  For example, Corresponding Source
+includes interface definition files associated with source files for
+the work, and the source code for shared libraries and dynamically
+linked subprograms that the work is specifically designed to require,
+such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+  The Corresponding Source need not include anything that users
+can regenerate automatically from other parts of the Corresponding
+Source.
+
+  The Corresponding Source for a work in source code form is that
+same work.
+
+  2. Basic Permissions.
+
+  All rights granted under this License are granted for the term of
+copyright on the Program, and are irrevocable provided the stated
+conditions are met.  This License explicitly affirms your unlimited
+permission to run the unmodified Program.  The output from running a
+covered work is covered by this License only if the output, given its
+content, constitutes a covered work.  This License acknowledges your
+rights of fair use or other equivalent, as provided by copyright law.
+
+  You may make, run and propagate covered works that you do not
+convey, without conditions so long as your license otherwise remains
+in force.  You may convey covered works to others for the sole purpose
+of having them make modifications exclusively for you, or provide you
+with facilities for running those works, provided that you comply with
+the terms of this License in conveying all material for which you do
+not control copyright.  Those thus making or running the covered works
+for you must do so exclusively on your behalf, under your direction
+and control, on terms that prohibit them from making any copies of
+your copyrighted material outside their relationship with you.
+
+  Conveying under any other circumstances is permitted solely under
+the conditions stated below.  Sublicensing is not allowed; section 10
+makes it unnecessary.
+
+  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+
+  No covered work shall be deemed part of an effective technological
+measure under any applicable law fulfilling obligations under article
+11 of the WIPO copyright treaty adopted on 20 December 1996, or
+similar laws prohibiting or restricting circumvention of such
+measures.
+
+  When you convey a covered work, you waive any legal power to forbid
+circumvention of technological measures to the extent such circumvention
+is effected by exercising rights under this License with respect to
+the covered work, and you disclaim any intention to limit operation or
+modification of the work as a means of enforcing, against the work's
+users, your or third parties' legal rights to forbid circumvention of
+technological measures.
+
+  4. Conveying Verbatim Copies.
+
+  You may convey verbatim copies of the Program's source code as you
+receive it, in any medium, provided that you conspicuously and
+appropriately publish on each copy an appropriate copyright notice;
+keep intact all notices stating that this License and any
+non-permissive terms added in accord with section 7 apply to the code;
+keep intact all notices of the absence of any warranty; and give all
+recipients a copy of this License along with the Program.
+
+  You may charge any price or no price for each copy that you convey,
+and you may offer support or warranty protection for a fee.
+
+  5. Conveying Modified Source Versions.
+
+  You may convey a work based on the Program, or the modifications to
+produce it from the Program, in the form of source code under the
+terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified
+    it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is
+    released under this License and any conditions added under section
+    7.  This requirement modifies the requirement in section 4 to
+    "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this
+    License to anyone who comes into possession of a copy.  This
+    License will therefore apply, along with any applicable section 7
+    additional terms, to the whole of the work, and all its parts,
+    regardless of how they are packaged.  This License gives no
+    permission to license the work in any other way, but it does not
+    invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display
+    Appropriate Legal Notices; however, if the Program has interactive
+    interfaces that do not display Appropriate Legal Notices, your
+    work need not make them do so.
+
+  A compilation of a covered work with other separate and independent
+works, which are not by their nature extensions of the covered work,
+and which are not combined with it such as to form a larger program,
+in or on a volume of a storage or distribution medium, is called an
+"aggregate" if the compilation and its resulting copyright are not
+used to limit the access or legal rights of the compilation's users
+beyond what the individual works permit.  Inclusion of a covered work
+in an aggregate does not cause this License to apply to the other
+parts of the aggregate.
+
+  6. Conveying Non-Source Forms.
+
+  You may convey a covered work in object code form under the terms
+of sections 4 and 5, provided that you also convey the
+machine-readable Corresponding Source under the terms of this License,
+in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by the
+    Corresponding Source fixed on a durable physical medium
+    customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product
+    (including a physical distribution medium), accompanied by a
+    written offer, valid for at least three years and valid for as
+    long as you offer spare parts or customer support for that product
+    model, to give anyone who possesses the object code either (1) a
+    copy of the Corresponding Source for all the software in the
+    product that is covered by this License, on a durable physical
+    medium customarily used for software interchange, for a price no
+    more than your reasonable cost of physically performing this
+    conveying of source, or (2) access to copy the
+    Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the
+    written offer to provide the Corresponding Source.  This
+    alternative is allowed only occasionally and noncommercially, and
+    only if you received the object code with such an offer, in accord
+    with subsection 6b.
+
+    d) Convey the object code by offering access from a designated
+    place (gratis or for a charge), and offer equivalent access to the
+    Corresponding Source in the same way through the same place at no
+    further charge.  You need not require recipients to copy the
+    Corresponding Source along with the object code.  If the place to
+    copy the object code is a network server, the Corresponding Source
+    may be on a different server (operated by you or a third party)
+    that supports equivalent copying facilities, provided you maintain
+    clear directions next to the object code saying where to find the
+    Corresponding Source.  Regardless of what server hosts the
+    Corresponding Source, you remain obligated to ensure that it is
+    available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided
+    you inform other peers where the object code and Corresponding
+    Source of the work are being offered to the general public at no
+    charge under subsection 6d.
+
+  A separable portion of the object code, whose source code is excluded
+from the Corresponding Source as a System Library, need not be
+included in conveying the object code work.
+
+  A "User Product" is either (1) a "consumer product", which means any
+tangible personal property which is normally used for personal, family,
+or household purposes, or (2) anything designed or sold for incorporation
+into a dwelling.  In determining whether a product is a consumer product,
+doubtful cases shall be resolved in favor of coverage.  For a particular
+product received by a particular user, "normally used" refers to a
+typical or common use of that class of product, regardless of the status
+of the particular user or of the way in which the particular user
+actually uses, or expects or is expected to use, the product.  A product
+is a consumer product regardless of whether the product has substantial
+commercial, industrial or non-consumer uses, unless such uses represent
+the only significant mode of use of the product.
+
+  "Installation Information" for a User Product means any methods,
+procedures, authorization keys, or other information required to install
+and execute modified versions of a covered work in that User Product from
+a modified version of its Corresponding Source.  The information must
+suffice to ensure that the continued functioning of the modified object
+code is in no case prevented or interfered with solely because
+modification has been made.
+
+  If you convey an object code work under this section in, or with, or
+specifically for use in, a User Product, and the conveying occurs as
+part of a transaction in which the right of possession and use of the
+User Product is transferred to the recipient in perpetuity or for a
+fixed term (regardless of how the transaction is characterized), the
+Corresponding Source conveyed under this section must be accompanied
+by the Installation Information.  But this requirement does not apply
+if neither you nor any third party retains the ability to install
+modified object code on the User Product (for example, the work has
+been installed in ROM).
+
+  The requirement to provide Installation Information does not include a
+requirement to continue to provide support service, warranty, or updates
+for a work that has been modified or installed by the recipient, or for
+the User Product in which it has been modified or installed.  Access to a
+network may be denied when the modification itself materially and
+adversely affects the operation of the network or violates the rules and
+protocols for communication across the network.
+
+  Corresponding Source conveyed, and Installation Information provided,
+in accord with this section must be in a format that is publicly
+documented (and with an implementation available to the public in
+source code form), and must require no special password or key for
+unpacking, reading or copying.
+
+  7. Additional Terms.
+
+  "Additional permissions" are terms that supplement the terms of this
+License by making exceptions from one or more of its conditions.
+Additional permissions that are applicable to the entire Program shall
+be treated as though they were included in this License, to the extent
+that they are valid under applicable law.  If additional permissions
+apply only to part of the Program, that part may be used separately
+under those permissions, but the entire Program remains governed by
+this License without regard to the additional permissions.
+
+  When you convey a copy of a covered work, you may at your option
+remove any additional permissions from that copy, or from any part of
+it.  (Additional permissions may be written to require their own
+removal in certain cases when you modify the work.)  You may place
+additional permissions on material, added by you to a covered work,
+for which you have or can give appropriate copyright permission.
+
+  Notwithstanding any other provision of this License, for material you
+add to a covered work, you may (if authorized by the copyright holders of
+that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the
+    terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or
+    author attributions in that material or in the Appropriate Legal
+    Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or
+    requiring that modified versions of such material be marked in
+    reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or
+    authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some
+    trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that
+    material by anyone who conveys the material (or modified versions of
+    it) with contractual assumptions of liability to the recipient, for
+    any liability that these contractual assumptions directly impose on
+    those licensors and authors.
+
+  All other non-permissive additional terms are considered "further
+restrictions" within the meaning of section 10.  If the Program as you
+received it, or any part of it, contains a notice stating that it is
+governed by this License along with a term that is a further
+restriction, you may remove that term.  If a license document contains
+a further restriction but permits relicensing or conveying under this
+License, you may add to a covered work material governed by the terms
+of that license document, provided that the further restriction does
+not survive such relicensing or conveying.
+
+  If you add terms to a covered work in accord with this section, you
+must place, in the relevant source files, a statement of the
+additional terms that apply to those files, or a notice indicating
+where to find the applicable terms.
+
+  Additional terms, permissive or non-permissive, may be stated in the
+form of a separately written license, or stated as exceptions;
+the above requirements apply either way.
+
+  8. Termination.
+
+  You may not propagate or modify a covered work except as expressly
+provided under this License.  Any attempt otherwise to propagate or
+modify it is void, and will automatically terminate your rights under
+this License (including any patent licenses granted under the third
+paragraph of section 11).
+
+  However, if you cease all violation of this License, then your
+license from a particular copyright holder is reinstated (a)
+provisionally, unless and until the copyright holder explicitly and
+finally terminates your license, and (b) permanently, if the copyright
+holder fails to notify you of the violation by some reasonable means
+prior to 60 days after the cessation.
+
+  Moreover, your license from a particular copyright holder is
+reinstated permanently if the copyright holder notifies you of the
+violation by some reasonable means, this is the first time you have
+received notice of violation of this License (for any work) from that
+copyright holder, and you cure the violation prior to 30 days after
+your receipt of the notice.
+
+  Termination of your rights under this section does not terminate the
+licenses of parties who have received copies or rights from you under
+this License.  If your rights have been terminated and not permanently
+reinstated, you do not qualify to receive new licenses for the same
+material under section 10.
+
+  9. Acceptance Not Required for Having Copies.
+
+  You are not required to accept this License in order to receive or
+run a copy of the Program.  Ancillary propagation of a covered work
+occurring solely as a consequence of using peer-to-peer transmission
+to receive a copy likewise does not require acceptance.  However,
+nothing other than this License grants you permission to propagate or
+modify any covered work.  These actions infringe copyright if you do
+not accept this License.  Therefore, by modifying or propagating a
+covered work, you indicate your acceptance of this License to do so.
+
+  10. Automatic Licensing of Downstream Recipients.
+
+  Each time you convey a covered work, the recipient automatically
+receives a license from the original licensors, to run, modify and
+propagate that work, subject to this License.  You are not responsible
+for enforcing compliance by third parties with this License.
+
+  An "entity transaction" is a transaction transferring control of an
+organization, or substantially all assets of one, or subdividing an
+organization, or merging organizations.  If propagation of a covered
+work results from an entity transaction, each party to that
+transaction who receives a copy of the work also receives whatever
+licenses to the work the party's predecessor in interest had or could
+give under the previous paragraph, plus a right to possession of the
+Corresponding Source of the work from the predecessor in interest, if
+the predecessor has it or can get it with reasonable efforts.
+
+  You may not impose any further restrictions on the exercise of the
+rights granted or affirmed under this License.  For example, you may
+not impose a license fee, royalty, or other charge for exercise of
+rights granted under this License, and you may not initiate litigation
+(including a cross-claim or counterclaim in a lawsuit) alleging that
+any patent claim is infringed by making, using, selling, offering for
+sale, or importing the Program or any portion of it.
+
+  11. Patents.
+
+  A "contributor" is a copyright holder who authorizes use under this
+License of the Program or a work on which the Program is based.  The
+work thus licensed is called the contributor's "contributor version".
+
+  A contributor's "essential patent claims" are all patent claims
+owned or controlled by the contributor, whether already acquired or
+hereafter acquired, that would be infringed by some manner, permitted
+by this License, of making, using, or selling its contributor version,
+but do not include claims that would be infringed only as a
+consequence of further modification of the contributor version.  For
+purposes of this definition, "control" includes the right to grant
+patent sublicenses in a manner consistent with the requirements of
+this License.
+
+  Each contributor grants you a non-exclusive, worldwide, royalty-free
+patent license under the contributor's essential patent claims, to
+make, use, sell, offer for sale, import and otherwise run, modify and
+propagate the contents of its contributor version.
+
+  In the following three paragraphs, a "patent license" is any express
+agreement or commitment, however denominated, not to enforce a patent
+(such as an express permission to practice a patent or covenant not to
+sue for patent infringement).  To "grant" such a patent license to a
+party means to make such an agreement or commitment not to enforce a
+patent against the party.
+
+  If you convey a covered work, knowingly relying on a patent license,
+and the Corresponding Source of the work is not available for anyone
+to copy, free of charge and under the terms of this License, through a
+publicly available network server or other readily accessible means,
+then you must either (1) cause the Corresponding Source to be so
+available, or (2) arrange to deprive yourself of the benefit of the
+patent license for this particular work, or (3) arrange, in a manner
+consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have
+actual knowledge that, but for the patent license, your conveying the
+covered work in a country, or your recipient's use of the covered work
+in a country, would infringe one or more identifiable patents in that
+country that you have reason to believe are valid.
+
+  If, pursuant to or in connection with a single transaction or
+arrangement, you convey, or propagate by procuring conveyance of, a
+covered work, and grant a patent license to some of the parties
+receiving the covered work authorizing them to use, propagate, modify
+or convey a specific copy of the covered work, then the patent license
+you grant is automatically extended to all recipients of the covered
+work and works based on it.
+
+  A patent license is "discriminatory" if it does not include within
+the scope of its coverage, prohibits the exercise of, or is
+conditioned on the non-exercise of one or more of the rights that are
+specifically granted under this License.  You may not convey a covered
+work if you are a party to an arrangement with a third party that is
+in the business of distributing software, under which you make payment
+to the third party based on the extent of your activity of conveying
+the work, and under which the third party grants, to any of the
+parties who would receive the covered work from you, a discriminatory
+patent license (a) in connection with copies of the covered work
+conveyed by you (or copies made from those copies), or (b) primarily
+for and in connection with specific products or compilations that
+contain the covered work, unless you entered into that arrangement,
+or that patent license was granted, prior to 28 March 2007.
+
+  Nothing in this License shall be construed as excluding or limiting
+any implied license or other defenses to infringement that may
+otherwise be available to you under applicable patent law.
+
+  12. No Surrender of Others' Freedom.
+
+  If conditions are imposed on you (whether by court order, agreement or
+otherwise) that contradict the conditions of this License, they do not
+excuse you from the conditions of this License.  If you cannot convey a
+covered work so as to satisfy simultaneously your obligations under this
+License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you
+to collect a royalty for further conveying from those to whom you convey
+the Program, the only way you could satisfy both those terms and this
+License would be to refrain entirely from conveying the Program.
+
+  13. Remote Network Interaction; Use with the GNU General Public License.
+
+  Notwithstanding any other provision of this License, if you modify the
+Program, your modified version must prominently offer all users
+interacting with it remotely through a computer network (if your version
+supports such interaction) an opportunity to receive the Corresponding
+Source of your version by providing access to the Corresponding Source
+from a network server at no charge, through some standard or customary
+means of facilitating copying of software.  This Corresponding Source
+shall include the Corresponding Source for any work covered by version 3
+of the GNU General Public License that is incorporated pursuant to the
+following paragraph.
+
+  Notwithstanding any other provision of this License, you have
+permission to link or combine any covered work with a work licensed
+under version 3 of the GNU General Public License into a single
+combined work, and to convey the resulting work.  The terms of this
+License will continue to apply to the part which is the covered work,
+but the work with which it is combined will remain governed by version
+3 of the GNU General Public License.
+
+  14. Revised Versions of this License.
+
+  The Free Software Foundation may publish revised and/or new versions of
+the GNU Affero General Public License from time to time.  Such new versions
+will be similar in spirit to the present version, but may differ in detail to
+address new problems or concerns.
+
+  Each version is given a distinguishing version number.  If the
+Program specifies that a certain numbered version of the GNU Affero General
+Public License "or any later version" applies to it, you have the
+option of following the terms and conditions either of that numbered
+version or of any later version published by the Free Software
+Foundation.  If the Program does not specify a version number of the
+GNU Affero General Public License, you may choose any version ever published
+by the Free Software Foundation.
+
+  If the Program specifies that a proxy can decide which future
+versions of the GNU Affero General Public License can be used, that proxy's
+public statement of acceptance of a version permanently authorizes you
+to choose that version for the Program.
+
+  Later license versions may give you additional or different
+permissions.  However, no additional obligations are imposed on any
+author or copyright holder as a result of your choosing to follow a
+later version.
+
+  15. Disclaimer of Warranty.
+
+  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
+APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
+HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
+OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
+IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
+ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+  16. Limitation of Liability.
+
+  IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
+WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
+THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
+GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
+USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
+DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
+PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
+EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGES.
+
+  17. Interpretation of Sections 15 and 16.
+
+  If the disclaimer of warranty and limitation of liability provided
+above cannot be given local legal effect according to their terms,
+reviewing courts shall apply local law that most closely approximates
+an absolute waiver of all civil liability in connection with the
+Program, unless a warranty or assumption of liability accompanies a
+copy of the Program in return for a fee.
+
+                     END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+  If you develop a new program, and you want it to be of the greatest
+possible use to the public, the best way to achieve this is to make it
+free software which everyone can redistribute and change under these terms.
+
+  To do so, attach the following notices to the program.  It is safest
+to attach them to the start of each source file to most effectively
+state the exclusion of warranty; and each file should have at least
+the "copyright" line and a pointer to where the full notice is found.
+
+    &lt;one line to give the program's name and a brief idea of what it does.&gt;
+    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+  If your software can interact with users remotely through a computer
+network, you should also make sure that it provides a way for users to
+get its source.  For example, if your program is a web application, its
+interface could display a "Source" link that leads users to an archive
+of the code.  There are many ways you could offer source, and different
+solutions will be better for different programs; see section 13 for the
+specific requirements.
+
+  You should also get your employer (if you work as a programmer) or school,
+if any, to sign a "copyright disclaimer" for the program, if necessary.
+For more information on this, and how to apply and follow the GNU AGPL, see
+&lt;https://www.gnu.org/licenses/&gt;.
+</pre></details></div>
+</section>
+<p class="note">Mittel, die 2× täglich gegeben werden, verteilt der Plan von sich aus auf 12 Stunden Abstand. Eine Muss-Bedingung oder eine festgehaltene Zeit geht vor. So rechnet der Plan: Er probiert sehr viele Uhrzeiten durch und nimmt die, bei denen alle Muss-Bedingungen eingehalten sind und möglichst viele Wünsche. Er kennt nur, was hier eingetragen ist. Wechselwirkungen, Höchstmengen oder fehlende Bedingungen erkennt er nicht. Die Wirkdauer ist ein eingetragener Richtwert. Neue Zeiten müssen vor der Umstellung mit der Tierarztpraxis abgesprochen sein.<br>© 2026 Anne Ruppert · Lizenz: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">GNU AGPL v3.0</a></p>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><form id="frm" novalidate></form></dialog>
+</div>
+<script type="application/json" id="start">null</script>
+<script id="code">
+{
+const $=id=>document.getElementById(id),clone=x=>JSON.parse(JSON.stringify(x));
+const START=360,DAY=1440;
+const mod=x=>((x%DAY)+DAY)%DAY,ord=t=>mod(t-START),dist=(a,b)=>Math.min(mod(a-b),mod(b-a));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm=m=>{m=mod(Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const pm=s=>{const m=/^(\d\d):(\d\d)/.exec(s||'');return m?+m[1]*60+ +m[2]:NaN};
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return [h?h+' Std.':'',r?r+' Min.':''].filter(Boolean).join(' ')||'0 Min.'};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
+
+let un=0;const uid=()=>'i'+Date.now().toString(36)+(un=(un+1)%1296).toString(36).padStart(2,'0')+Math.floor(Math.random()*1e4).toString(36);
+const blank=()=>({v:1,pid:uid(),at:0,name:'',sleep:{on:false,a:1380,b:420},meds:[],conds:[]});
+/* Beispiel mit erfundenen Angaben */
+const D=(...t)=>t.map(t=>({t,pin:false}));
+const DEMO={v:1,pid:'demo',ex:true,at:0,name:'Beispiel: Hund Muster',sleep:{on:true,a:1350,b:390},meds:[
+ {id:'mag',name:'Magenschutz A',kind:'m',on:true,doses:D(420,1140),amt:['1 Tabl.','1 Tabl.'],note:'',eff:null},
+ {id:'sch',name:'Schmerzmittel B',kind:'m',on:true,doses:D(450,1170),amt:['1 Tabl.','½ Tabl.'],note:'',eff:[1,8,10,12]},
+ {id:'ant',name:'Antibiotikum C',kind:'m',on:true,doses:D(600,1320),amt:['1 Tabl.','1 Tabl.'],note:'',eff:null},
+ {id:'vit',name:'Vitaminpaste D',kind:'n',on:true,doses:D(480),amt:['2 cm'],note:'',eff:null},
+ {id:'fut',name:'Futter',kind:'f',on:true,doses:D(480,1200),amt:['',''],note:'',eff:null}],
+conds:[{id:'b1',type:'before',must:true,x:'mag',y:'sch',a:30},{id:'b2',type:'pre',must:true,x:'sch',y:'fut',a:30,b:60},{id:'b3',type:'apart',must:true,x:'ant',y:'sch',a:120,b:120},{id:'b4',type:'together',must:true,x:'vit',y:'fut'},{id:'b5',type:'tod',must:false,x:'fut',ds:['mo','ab']}]};
+
+/* Tageszeiten: [Name, von, bis] in Stunden; das Ende gehört schon zur nächsten */
+const TOD={fm:['früh morgens',5,7],mo:['morgens',7,10],vo:['vormittags',10,12],mi:['mittags',12,14],na:['nachmittags',14,17],fa:['am frühen Abend',17,20],ab:['abends',20,22],sa:['am späten Abend',22,24],nt:['nachts',0,5]};
+const inTod=(k,t)=>t>=TOD[k][1]*60&&t<TOD[k][2]*60,toTod=(k,t)=>inTod(k,t)?0:Math.min(mod(TOD[k][1]*60-t),mod(t-TOD[k][2]*60+15));
+const asleep=k=>{if(!S.sleep.on)return false;const L=mod(S.sleep.b-S.sleep.a);for(let t=TOD[k][1]*60;t<TOD[k][2]*60;t+=5){const a=mod(t-S.sleep.a);if(!(a>0&&a<L))return false}return true};
+const span=k=>`${TOD[k][1]}–${TOD[k][2]} Uhr`;
+/* Bedingungsarten mit ihren Angaben: x/y Mittel, a/b Minuten oder Uhrzeit (bo = freiwillig), xs mehrere Mittel, ds Tageszeiten */
+const TYPES=Object.fromEntries(Object.entries({pre:'x y ah bo',post:'x y ah bo',apart:'x y ah bh',empty:'x y ah bh',tod:'x ds',gap:'x ah',even:'x am',together:'x y',before:'x y am',fix:'x at',nb:'x at',na:'x at',window:'x at bt',quiet:'x* at bt',cover:'xs lv',bundle:''}).map(([k,v])=>[k,{f:v?v.split(' '):[]}]));
+const inClaude=!!(window.claude&&window.claude.use);let dl=null;
+let P={},S=blank(),undo=[],sel=null,run=0,busy=false,failed=false,hardFail=false;
+/* Standard: 2× täglich = alle 12 Std., außer bei Futter, eigener Verteilung oder abgewähltem Standard */
+/* Einzeln ausgeschaltete Gaben liegen in m.paus ({t,a}) statt in m.doses: Sie zählen nicht mit, halten aber bei „gleichmäßig verteilt“ ihren Platz */
+const ghosts=id=>{const m=med(id);return m&&m.paus?m.paus.map(d=>d.t):[]},tot=m=>m.doses.length+(m.paus?m.paus.length:0);
+const allD=m=>[...sorder(m).map((d,j)=>({t:d.t,pin:d.pin,a:m.amt[j]||''})),...(m.paus||[]).map(d=>({t:d.t,pin:false,a:d.a,off:true}))].sort((a,b)=>ord(a.t)-ord(b.t));
+const setD=(m,L)=>{const on=L.filter(d=>!d.off),off=L.filter(d=>d.off);m.doses=on.map(d=>({t:d.t,pin:!!d.pin}));m.amt=on.map(d=>d.a||'');if(off.length)m.paus=off.map(d=>({t:d.t,a:d.a||''}));else delete m.paus};
+const halfDay=m=>m.on&&m.kind!=='f'&&m.doses.length===2&&!m.paus&&!m.free&&!S.conds.some(c=>c.type==='even'&&c.x===m.id);
+/* „mit etwas Futter“: nüchterne Mittel halten danach 2 Std. Abstand, davor so viel wie vor dem Futter */
+const SNACK=120,fasting=(id,cs=S.conds)=>cs.filter(c=>c.type==='empty'&&c.x===id&&med(c.y)&&med(c.y).kind==='f');
+const snackRules=(cs=S.conds)=>[...S.meds].sort((a,b)=>a.id<b.id?-1:1).flatMap(m=>{let e=fasting(m.id,cs);if(e.some(c=>c.hard))e=e.filter(c=>c.hard);return e.length?S.meds.filter(q=>q.snack&&q.kind!=='f'&&q!==m&&q.doses.length).sort((a,b)=>a.id<b.id?-1:1).map(q=>({id:`sn-${m.id}-${q.id}`,sn:e.map(c=>c.id),type:'empty',must:e.some(c=>c.must),...(e.some(c=>c.hard)?{hard:true}:{}),x:m.id,y:q.id,a:Math.max(...e.map(c=>c.a)),b:SNACK})):[]});
+const rules=()=>[...S.conds,...snackRules(),...S.meds.filter(halfDay).sort((a,b)=>a.id<b.id?-1:1).map(m=>({id:'auto-'+m.id,auto:true,type:'even',must:false,x:m.id,a:0})),...S.meds.filter(m=>m.on&&m.doses.length>1).sort((a,b)=>a.id<b.id?-1:1).map(m=>({id:'own-'+m.id,type:'own',must:true,x:m.id})),...(S.sleep.on?[{id:'sleep',type:'quiet',must:true,x:'*',a:S.sleep.a,b:S.sleep.b}]:[])];
+const med=id=>S.meds.find(m=>m.id===id),nm=id=>{const m=med(id);return m?m.name:'?'};
+const together=m=>!!S.grp&&m.kind!=='f'&&m.doses.length>1;
+const live=()=>S.meds.filter(m=>m.on&&m.doses.length);
+const timesOf=()=>{const T={};for(const m of live())T[m.id]=m.doses.map(d=>d.t);return T};
+const parts=c=>[c.x&&c.x!=='*'?c.x:null,c.y,...(c.xs||[])].filter(Boolean);
+const active=(c,T)=>c.type==='fix'&&ghosts(c.x).includes(c.a)?false:c.type==='cover'?c.xs.some(k=>T[k]&&(E[k]||med(k).eff)):c.type==='bundle'||(c.x==='*'?true:!!T[c.x])&&(!c.y||!!T[c.y]);
+
+const level=(eff,ts,t)=>{let s=0;const o=eff[0]*60,f=eff[1]*60,q=eff[2]*60,e=eff[3]*60;
+ for(const d of ts)for(let a=mod(t-d);a<e;a+=DAY){if(a>=o&&a<f)return 3;const v=a<o?0:a<q?2:1;if(v>s)s=v}return s};
+const runs=(fn,step=5)=>{const o=[];let c=null;for(let i=0;i<DAY;i+=step){const v=fn(mod(START+i));if(!c||c.v!==v){c={a:i,b:i+step,v};o.push(c)}else c.b=i+step}return o};
+const joined=r=>r.length>1&&r[0].a===0&&r[r.length-1].b===DAY&&r[0].v===r[r.length-1].v?[...r.slice(1,-1),{a:r[r.length-1].a,b:DAY+r[0].b,v:r[0].v}]:r;
+const best=(xs,T,t)=>{let m=0;for(const k of xs)if(T[k]){const e=E[k];if(e)m=Math.max(m,level(e,T[k],t))}return m};
+let E={};
+
+/* free: Gibt es x öfter als y, braucht nur jede Gabe von y ihr x, die übrigen Gaben von x sind frei */
+const frei=(c,X,Y)=>c.free&&c.b!==undefined&&X.length>Y.length;
+const tolOf=c=>c.hard?0:c.a,rest1=n=>DAY%n?.99:.5;
+/* Eine einzige Prüfung für Anzeige und Berechnung: liefert Verstöße {m: Minuten, d: betroffene Gaben, s: Text} */
+function problems(c,T,step=5){
+ const P=[],X=T[c.x],Y=T[c.y];
+ switch(c.type){
+ case 'gap':for(let i=0;i<X.length;i++)for(let j=i+1;j<X.length;j++){const g=dist(X[i],X[j]);if(g<c.a)P.push({m:c.a-g,d:[[c.x,i],[c.x,j]],s:()=>`nur ${dur(g)} zwischen ${hm(X[i])} und ${hm(X[j])}`})}break;
+ case 'even':if(X.length>1){const s=[...X,...ghosts(c.x)].sort((a,b)=>a-b),id=DAY/s.length;let w=0;const iv=s.map((d,i)=>(i<s.length-1?s[i+1]:s[0]+DAY)-d);for(const v of iv)w=Math.max(w,Math.abs(v-id));const tol=tolOf(c);if(w>tol+rest1(s.length))P.push({m:w-tol,d:X.map((_,i)=>[c.x,i]),s:()=>'Abstände jetzt: '+iv.map(dur).join(' · ')})}break;
+ case 'apart':X.forEach((x,i)=>Y.forEach((y,j)=>{const v=mod(y-x),n=mod(x-y),B=v<c.a,A=n<c.b;if(A||B)P.push({m:Math.min(B?c.a-v:1e9,A?c.b-n:1e9,B?v+c.b:1e9,A?n+c.a:1e9),d:[[c.x,i],[c.y,j]],s:()=>v===0?`beide um ${hm(x)}`:B?`${hm(x)} ist nur ${dur(v)} vor ${nm(c.y)} um ${hm(y)}`:`${hm(x)} ist nur ${dur(n)} nach ${nm(c.y)} um ${hm(y)}`})}));break;
+ case 'empty':X.forEach((x,i)=>Y.forEach((y,j)=>{const n=mod(x-y),v=mod(y-x);
+  if(n<c.b)P.push({m:Math.min(c.b-n,v<c.a?1e9:v+c.a),d:[[c.x,i],[c.y,j]],s:()=>`${hm(x)} ist nur ${dur(n)} nach ${nm(c.y)} um ${hm(y)}`});
+  else if(v<c.a)P.push({m:c.a-v,d:[[c.x,i],[c.y,j]],s:()=>`${hm(x)} ist nur ${dur(v)} vor ${nm(c.y)} um ${hm(y)}`})}));break;
+ case 'pre':case 'post':{const pre=c.type==='pre',lo=c.a,hi=c.b,hit=new Set();
+  if(frei(c,X,Y)){Y.forEach((y,j)=>{const g=Math.min(...X.map(x=>{const v=pre?mod(y-x):mod(x-y),l=Math.max(lo,1);return v>=l&&v<=hi?0:Math.min(dist(v,l),dist(v,hi))}));if(g>0)P.push({m:g,d:[[c.y,j]],s:()=>`${pre?'vor':'nach'} ${nm(c.y)} um ${hm(y)} fehlt eine Gabe`})});break}
+  X.forEach((x,i)=>{let n=1e9,l=1e9,jn=0,jl=0;Y.forEach((y,j)=>{const a=pre?mod(y-x):mod(x-y),b=mod(-a);if(a<n){n=a;jn=j}if(b<l){l=b;jl=j}});
+  const w=pre?'vor':'nach',o=pre?'nach':'vor';
+  if(n===0||n<lo)P.push({m:Math.max(lo-n,5),d:[[c.x,i],[c.y,jn]],s:()=>n===0?`${hm(x)} ist gleichzeitig mit ${nm(c.y)}`:`${hm(x)} ist nur ${dur(n)} ${w} ${nm(c.y)} um ${hm(Y[jn])}`});
+  else if(l<n)P.push({m:(n-l)/2,d:[[c.x,i],[c.y,jl]],s:()=>`${hm(x)} liegt ${o} ${nm(c.y)} um ${hm(Y[jl])}, nicht ${pre?'davor':'danach'}`});
+  else if(hi!==undefined&&n>hi)P.push({m:n-hi,d:[[c.x,i],[c.y,jn]],s:()=>`${hm(x)} ist schon ${dur(n)} ${w} ${nm(c.y)} um ${hm(Y[jn])}`});hit.add(jn)});
+  if(c.all)Y.forEach((y,j)=>{if(!hit.has(j))P.push({m:Math.max(5,Math.min(...X.map(x=>dist(x,pre?y-lo:y+lo)))),d:[[c.y,j]],s:()=>`${pre?'vor':'nach'} ${nm(c.y)} um ${hm(y)} fehlt eine Gabe`})});break}
+ case 'together':X.forEach((x,i)=>{const g=Math.min(...Y.map(y=>dist(x,y)));if(g>0)P.push({m:g,d:[[c.x,i]],s:()=>`um ${hm(x)} gibt es kein ${nm(c.y)}`})});break;
+ case 'own':for(let i=0;i<X.length;i++)for(let j=i+1;j<X.length;j++)if(X[i]===X[j])P.push({m:15,d:[[c.x,i],[c.x,j]],s:()=>`zwei Gaben liegen beide um ${hm(X[i])}`});break;
+ case 'before':Y.forEach((y,j)=>{const g=Math.min(...X.map(x=>dist(x,y-c.a)));if(g>0)P.push({m:g,d:[[c.y,j]],s:()=>`vor ${nm(c.y)} um ${hm(y)} fehlt eine Gabe um ${hm(y-c.a)}`})});if(P.length&&X.length<Y.length){const f=P[0].s;P[0].s=()=>`${nm(c.x)} gibt es ${X.length}×, ${nm(c.y)} ${Y.length}× täglich; `+f()}break;
+ case 'fix':{const g=Math.min(...X.map(x=>dist(x,c.a)));if(g>0)P.push({m:g,d:X.length===1?[[c.x,0]]:[],s:()=>`um ${hm(c.a)} ist keine Gabe, die nächste liegt ${dur(g)} daneben`});break}
+ case 'tod':if(c.ds.length>X.length)X.forEach((x,i)=>{const g=Math.min(...c.ds.map(k=>toTod(k,x)));if(g>0)P.push({m:g,d:[[c.x,i]],s:()=>`${hm(x)} liegt außerhalb`+(c.ds.every(asleep)?', denn diese Tageszeit fällt ganz in die Schlafenszeit':'')})});
+  else for(const k of c.ds){if(ghosts(c.x).some(t=>inTod(k,t)))continue;const g=Math.min(...X.map(x=>toTod(k,x)));if(g>0)P.push({m:g,d:X.length===1?[[c.x,0]]:[],s:()=>`${TOD[k][0]} (${span(k)}) ist keine Gabe`+(asleep(k)?', denn diese Tageszeit fällt ganz in die Schlafenszeit':'')})}break;
+ case 'nb':X.forEach((x,i)=>{if(x<c.a)P.push({m:Math.min(c.a-x,x+15),d:[[c.x,i]],s:()=>`${hm(x)} liegt davor`})});break;
+ case 'na':{const L=mod(300-c.a);X.forEach((x,i)=>{const a=mod(x-c.a);if(a>0&&a<L)P.push({m:Math.min(a,L-a),d:[[c.x,i]],s:()=>`${hm(x)} liegt danach`})});break}
+ case 'window':case 'quiet':{const L=mod(c.b-c.a);for(const k of c.x==='*'?Object.keys(T):[c.x])T[k].forEach((x,i)=>{const a=mod(x-c.a);if(c.type==='quiet'?a>0&&a<L:a>L)P.push({m:c.type==='quiet'?Math.min(a,L-a):Math.min(a-L,DAY-a),d:[[k,i]],s:()=>`${nm(k)} um ${hm(x)}`})});break}
+ case 'cover':{let m=0;for(let i=0;i<DAY;i+=step)if(best(c.xs,T,i)<c.a)m+=step;if(m)P.push({m,d:[],s:()=>'nicht erfüllt: '+joined(runs(t=>best(c.xs,T,t)<c.a?1:0)).filter(r=>r.v).map(r=>`${hm(START+r.a)}–${hm(START+r.b)} (${dur(r.b-r.a)})`).join(', ')});break}
+ }
+ return P;
+}
+const few=c=>(c.type==='before'||c.all)&&med(c.x)&&med(c.y)&&med(c.x).doses.length<med(c.y).doses.length;
+const snb=c=>`<button data-em="${c.y}">${esc(nm(c.y))} ändern</button>`;
+const fixb=c=>few(c)?`<button class="pri" data-fx="${c.id}">${c.type==='post'?'Nach':'Vor'} ${med(c.x).doses.length} von ${med(c.y).doses.length} reicht</button>`:'';
+const say=c=>{if(c.sn)return say({...c,sn:0})+' (mit etwas Futter)';const x=c.x==='*'?'Alles':c.x&&nm(c.x),y=c.yn||c.y&&nm(c.y);switch(c.type){
+ case 'gap':return `${x}: mindestens ${dur(c.a)} bis zur nächsten Gabe`;
+ case 'even':return c.auto?`${x}: alle 12 Std. (Standard bei 2× täglich)`:!tolOf(c)?`${x}: gleichmäßig verteilt, ${DAY%tot(med(c.x))?'':'genau '}alle ${dur(DAY/tot(med(c.x)))}`:`${x}: gleichmäßig verteilt, höchstens ${dur(c.a)} Abweichung`;
+ case 'apart':return c.a===c.b?`${x}: mindestens ${dur(c.a)} Abstand zu ${y}, davor und danach`:!c.b?`${x}: mindestens ${dur(c.a)} vor ${y} (danach kein Mindestabstand)`:!c.a?`${x}: mindestens ${dur(c.b)} nach ${y} (davor kein Mindestabstand)`:`${x}: mindestens ${dur(c.a)} vor oder ${dur(c.b)} nach ${y}`;
+ case 'empty':return !c.a||!c.b?`${x}: mindestens ${c.a?dur(c.a)+' vor':dur(c.b)+' nach'} ${y} (${c.a?'danach':'davor'} kein Mindestabstand)`:`${x} nüchtern: mindestens ${dur(c.a)} vor oder ${dur(c.b)} nach ${y}`;
+ case 'pre':case 'post':{const w=c.type==='pre'?'vor':'nach',ev=c.all||c.free&&(c.yn||med(c.y).doses.length!==1)&&med(c.x).doses.length>med(c.y).doses.length;if(c.b===c.a)return `${x}: genau ${dur(c.a)} ${w} ${ev?'jeder Gabe von ':''}${y}`;const z=[c.a||c.b===undefined?'mindestens '+dur(c.a):'',c.b!==undefined?'höchstens '+dur(c.b):''].filter(Boolean).join(', ')+(c.type==='pre'?' vorher':' danach');return ev?`${x}: ${w} jeder Gabe von ${y}, ${z}`:`${x} ${w} ${y}: ${z}`}
+ case 'together':return `${x}: immer zusammen mit ${y}`;
+ case 'own':return `${x}: jede Gabe zu einer eigenen Uhrzeit`;
+ case 'before':return `${x}: genau ${dur(c.a)} vor ${c.yn||med(c.y).doses.length!==1?'jeder Gabe von ':''}${y}`;
+ case 'fix':return `${x}: eine Gabe um ${hm(c.a)}`;
+ case 'tod':{const n=med(c.x).doses.length,t=c.ds.map(k=>`${TOD[k][0]} (${span(k)})`);return c.ds.length>n?`${x}: nur ${t.slice(0,-1).join(', ')} oder ${t[t.length-1]}`:`${x}: ${n===1?'':'je eine Gabe '.slice(c.ds.length>1?0:3)}${list(t)}`}
+ case 'nb':return `${x}: nicht vor ${hm(c.a)} Uhr`;
+ case 'na':return `${x}: nicht nach ${hm(c.a)} Uhr`;
+ case 'window':return `${x}: nur zwischen ${hm(c.a)} und ${hm(c.b)}`;
+ case 'quiet':return c.id==='sleep'?`Schlafenszeit zwischen ${hm(c.a)} und ${hm(c.b)}`:`${c.x==='*'?'Ruhezeit für alles':x+': Ruhezeit'} zwischen ${hm(c.a)} und ${hm(c.b)}`;
+ case 'cover':return `Rund um die Uhr wirkt mindestens eins ${c.a===3?'voll':'voll oder leicht nachlassend'}: ${list(c.xs.map(nm))}`;
+ case 'bundle':return 'Möglichst wenige verschiedene Uhrzeiten';}};
+
+/* Suche: fester Zufallsstart, damit gleiche Eingaben gleiche Zeiten ergeben */
+function* solve(o={}){
+ const Tm=o.T||timesOf(),ids=Object.keys(Tm).sort(),T0={};for(const k of ids)T0[k]=o.start&&o.start[k]||Tm[k];if(!ids.length)return T0;
+ const pin={};for(const k of ids)pin[k]=med(k).doses.map(d=>d.pin&&!o.nopin);
+ const free=[];for(const k of ids)T0[k].forEach((_,i)=>{if(!pin[k][i])free.push([k,i])});
+ if(!free.length)return T0;
+ const cs=(o.rules||rules()).filter(c=>c.type!=='bundle'&&active(c,T0)).concat(o.goal||[]),bundle=S.conds.some(c=>c.type==='bundle');
+ const off={};for(const k of ids)off[k]=[];cs.forEach((c,i)=>{for(const k of c.x==='*'?ids:parts(c))if(off[k])off[k].push(i)});
+ const links=cs.filter(c=>c.type==='together'||c.type==='before');
+ const G=new Set();for(let i=0;i<DAY;i+=15)G.add(i);
+ const base=[];for(const c of cs)if(c.type==='fix')base.push(c.a);for(const k of ids)T0[k].forEach((t,i)=>{if(pin[k][i])base.push(t)});
+ for(const b of base){G.add(b);for(const c of cs)for(const v of [c.a,c.b])if(typeof v==='number'&&c.type!=='cover'){G.add(mod(b+v));G.add(mod(b-v))}}
+ const g=[...G].sort((a,b)=>a-b);
+ const anyHard=cs.some(c=>c.hard),isHard=c=>c.hard||anyHard&&c.type==='own',hi0=cs.map(isHard),top=pc=>{if(!anyHard)return 0;let s=0;for(let i=0;i<pc.length;i++)if(hi0[i]&&pc[i])s+=1e7+pc[i]*10;return s};
+ /* Mit Ziel (o.goal): Wünsche und 12-Std.-Abstände dürfen nicht schlechter werden als im Ausgangsplan */
+ const sumM=(c,T)=>problems(c,T,15).reduce((a,p)=>a+p.m,0),cap=o.goal?new Map(cs.filter(c=>!c.goal&&!c.must&&!isHard(c)).map(c=>[c,sumM(c,T0)])):null,size0=o.goal?new Set(ids.flatMap(k=>T0[k])).size:0;
+ const cc=(c,T)=>{let s=0;if(cap&&cap.has(c)){const x=sumM(c,T)-cap.get(c);if(x>.01)s+=3000+10*x}for(const p of problems(c,T,15))s+=isHard(c)?40000+20*p.m:c.must?5000+10*p.m:c.auto?100+5*p.m:c.type==='cover'?p.m:c.type==='fix'?10+.5*p.m:60+p.m;return s};
+ const even=(k,T)=>{const s=(T[k].length>1?[...T[k],...ghosts(k)]:[...T[k]]).sort((a,b)=>a-b),n=s.length;let w=0;for(let i=0;i<n;i++)w+=Math.abs((i<n-1?s[i+1]:s[0]+DAY)-s[i]-DAY/n);return n>1?w*.05:0};
+ const rest=T=>{let s=0;const u=new Set();for(const k of ids){s+=even(k,T);const a=[...T[k]].sort((a,b)=>ord(a)-ord(b)),b=S0[k];a.forEach((t,i)=>{s+=.02*dist(t,b[i]);u.add(t)})}return s+(bundle?u.size*5+(o.goal&&u.size>size0?3000:0):0)};
+ const S0={};for(const k of ids)S0[k]=[...Tm[k]].sort((a,b)=>ord(a)-ord(b));
+ let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=a=>a[Math.floor(rnd()*a.length)];
+ let bT=clone(T0),bC=Infinity;
+ const total=T=>{const pc=cs.map(c=>cc(c,T));return pc.reduce((a,b)=>a+b,0)+rest(T)+top(pc)};
+ for(let r=0;r<(o.R||6);r++){
+  const T=clone(T0);if(r>1)for(const [k,i] of free)T[k][i]=pick(g);
+  const pc=cs.map(c=>cc(c,T));let cost=pc.reduce((a,b)=>a+b,0)+rest(T);const N=o.N||30000,hi=r%2?3000:150;
+  if(cost+top(pc)<bC){bC=cost+top(pc);bT=clone(T)}
+  for(let n=0;n<N;n++){
+   if(n%1000===0)yield;
+   const temp=hi*Math.pow(.4/hi,n/N),mv=[];const u=rnd();
+   if(u<.2&&links.length){const c=pick(links),j=Math.floor(rnd()*T[c.y].length);let ny=T[c.y][j];if(!pin[c.y][j]){ny=rnd()<.5?pick(g):mod(ny+(Math.floor(rnd()*9)-4)*15);mv.push([c.y,j,ny])}
+    const want=mod(ny-(c.type==='before'?c.a:0));let bi=-1,bd=1e9;T[c.x].forEach((t,i)=>{const q=dist(t,want);if(!pin[c.x][i]&&q<bd){bd=q;bi=i}});if(bi>=0)mv.push([c.x,bi,want])}
+   else{const [k,i]=pick(free);let t;if(u<.55)t=mod(T[k][i]+pick([-60,-45,-30,-15,15,30,45,60]));else if(u<.75){const [a,b]=pick(free);t=T[a][b]}else t=pick(g);mv.push([k,i,t])}
+   const old=mv.map(([k,i])=>T[k][i]);mv.forEach(([k,i,t])=>T[k][i]=t);
+   const ch=new Set();for(const [k] of mv)for(const q of off[k])ch.add(q);
+   const oc=[];for(const q of ch){oc.push([q,pc[q]]);pc[q]=cc(cs[q],T)}
+   const nc=pc.reduce((a,b)=>a+b,0)+rest(T);
+   if(nc<=cost||rnd()<Math.exp((cost-nc)/temp)){cost=nc;if(nc<bC-1e-6){const w=nc+top(pc);if(w<bC-1e-6){bC=w;bT=clone(T)}}}
+   else{for(let z=mv.length-1;z>=0;z--)T[mv[z][0]][mv[z][1]]=old[z];for(const [q,v] of oc)pc[q]=v}
+  }
+ }
+ for(let ok=true,z=0;ok&&z<6;z++){ok=false;for(const [k,i] of free){yield;let b=bT[k][i];for(const t of g){bT[k][i]=t;const c=total(bT);if(c<bC-1e-6){bC=c;b=t;ok=true}}bT[k][i]=b}}
+ return bT;
+}
+/* Zwingende Bedingungen: vollständige Suche auf die Minute genau. Ergebnis {sat:Zeiten}, {unsat:true} (bewiesen) oder {} (in der Zeit nicht geklärt) */
+const hardOf=(conds,T)=>{const L=[...conds.filter(c=>c.hard),...snackRules(conds).filter(c=>c.hard)].filter(c=>active(c,T));return L};
+const allTimes=()=>{const T={};for(const m of S.meds)if(m.doses.length)T[m.id]=m.doses.map(d=>d.t);return T};
+function* exact(rl,T0,ms,fix={}){
+ const end=Date.now()+ms,V=[],ix={},P=[],Q=[],N=DAY,used=new Set();
+ for(const c of rl)for(const k of c.x==='*'?Object.keys(T0):parts(c))if(T0[k])used.add(k);
+ for(const k of [...used].sort())ix[k]=T0[k].map((_,i)=>V.push([k,i])-1);
+ const up=V.map((_,i)=>i),root=i=>up[i]===i?i:up[i]=root(up[i]),join=(a,b)=>{up[root(a)]=root(b)},abs=new Set(),dom0=V.map(()=>new Uint8Array(N).fill(1));
+ const only=(u,ok)=>{abs.add(u);for(let t=0;t<N;t++)if(!ok(t))dom0[u][t]=0},pair=(u,v,R)=>{P.push([u,v,R]);join(u,v)},sup=(u,W,p,q)=>{Q.push([u,W,p,q]);for(const w of W)if(u<0)abs.add(w);else join(u,w)};
+ const free=k=>!(fix[k]||[]).some(Boolean);
+ for(const k in ix){ix[k].forEach((u,i)=>{if((fix[k]||[])[i])only(u,t=>t===T0[k][i])});
+  const L=ix[k],n=L.length,g=[...rl.filter(c=>c.x===k&&(c.type==='gap'||c.type==='even'&&!ghosts(k).length)),{type:'own'}];if(ghosts(k).length)for(const w of L)abs.add(w);
+  for(const w of L)join(w,L[0]);
+  for(const c of g){const A=N/n-tolOf(c)-rest1(n),B=N/n+tolOf(c)+rest1(n),R=d=>c.type==='even'?[Math.max(d,Math.ceil(Math.max(d*A,N-(n-d)*B))),Math.min(N-n+d,Math.floor(Math.min(d*B,N-(n-d)*A)))]:c.type==='gap'?[Math.max(d,d*c.a),N-(n-d)*Math.max(1,c.a)]:[d,N-n+d];
+   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=free(k)?[R(j-i)]:c.type==='even'?Array.from({length:n-1},(_,q)=>R(q+1)):[c.type==='gap'?[Math.max(1,c.a),N-Math.max(1,c.a)]:[1,N-1]],ok=r.filter(([p,q])=>p<=q);if(!ok.length)return {unsat:true};pair(L[i],L[j],ok)}}}
+ for(const c of rl){const X=ix[c.x]||[],Y=ix[c.y]||[];
+  switch(c.type){
+  case 'apart':case 'empty':if(c.a+c.b>N)return {unsat:true};for(const x of X)for(const y of Y)pair(x,y,[[c.a,c.b?N-c.b:N-1]]);break;
+  case 'pre':case 'post':{if(frei(c,X,Y)){const l=Math.max(c.a,1),h=Math.min(c.b,N-1);if(l>h)return {unsat:true};for(const y of Y)c.type==='pre'?sup(y,X,N-h,N-l):sup(y,X,l,h);break}const lo=Math.max(c.a,1),hi=Math.min(c.b??N,N/2);if(lo>hi||c.a===c.b&&X.length>Y.length||c.all&&X.length<Y.length)return {unsat:true};
+   for(const x of X){for(const y of Y)pair(x,y,[[lo,N-lo]]);c.type==='pre'?sup(x,Y,lo,hi):sup(x,Y,N-hi,N-lo)}if(c.all)for(const y of Y)c.type==='pre'?sup(y,X,N-hi,N-lo):sup(y,X,lo,hi);break}
+  case 'before':if(X.length<Y.length)return {unsat:true};for(const y of Y)sup(y,X,mod(-c.a),mod(-c.a));break;
+  case 'together':if(X.length>Y.length)return {unsat:true};for(const x of X)sup(x,Y,0,0);break;
+  case 'fix':if(!ghosts(c.x).includes(c.a))sup(-1,X,c.a,c.a);break;
+  case 'tod':if(c.ds.length>X.length)for(const x of X)only(x,t=>c.ds.some(k=>inTod(k,t)));else for(const k of c.ds)if(!ghosts(c.x).some(t=>inTod(k,t)))sup(-1,X,TOD[k][1]*60,TOD[k][2]*60-1);break;
+  case 'nb':for(const x of X)only(x,t=>t>=c.a);break;
+  case 'na':for(const x of X)only(x,t=>{const a=mod(t-c.a);return !(a>0&&a<mod(300-c.a))});break;
+  case 'window':case 'quiet':{const L=mod(c.b-c.a);for(const x of c.x==='*'?V.map((_,i)=>i):X)only(x,t=>{const a=mod(t-c.a);return c.type==='quiet'?!(a>0&&a<L):a<=L});break}
+  case 'cover':{const L=c.xs.flatMap(k=>ix[k]||[]);for(const w of L)join(w,L[0]);break}
+ }}
+ const T=clone(T0);let late=false;
+ const search=function*(vs){
+  const has=new Set(vs),p=P.filter(c=>has.has(c[0])),q=Q.filter(c=>has.has(c[1][0])),mine=[...rl,...Object.keys(ix).map(k=>({type:'own',x:k}))].filter(c=>(c.x==='*'?[]:parts(c)).some(k=>ix[k]&&has.has(ix[k][0])));
+  const sums=d=>{const s=new Int32Array(2*N+1);for(let t=0;t<2*N;t++)s[t+1]=s[t]+d[t%N];return s};
+  const tighten=D=>{const C={},S2=u=>C[u]||(C[u]=sums(D[u])),cut=(u,ok)=>{let n=0,ch=false;const d=D[u];for(let t=0;t<N;t++)if(d[t]){if(ok(t))n++;else{d[t]=0;ch=true}}if(ch)delete C[u];return n?ch?1:0:-1};
+   for(let go=true;go;){go=false;
+    for(const [u,v,R] of p){const sv=S2(v);let r=cut(u,t=>R.some(([a,b])=>sv[t+b+1]>sv[t+a]));if(r<0)return false;if(r)go=true;const su=S2(u);r=cut(v,t=>R.some(([a,b])=>{const z=mod(t-b);return su[z+b-a+1]>su[z]}));if(r<0)return false;if(r)go=true}
+    for(const [u,W,a,b] of q){if(u>=0){const s=W.map(S2),r=cut(u,t=>s.some(x=>x[t+b+1]>x[t+a]));if(r<0)return false;if(r)go=true}
+     const at=u<0?0:S2(u)[N]===1?D[u].indexOf(1):-1;if(at<0)continue;const can=W.filter(w=>{const s=S2(w),z=mod(at+a);return s[z+b-a+1]>s[z]});if(!can.length)return false;if(can.length===1){const z=mod(at+a),r=cut(can[0],t=>mod(t-z)<=b-a);if(r<0)return false;if(r)go=true}}}
+   return true};
+  const rec=function*(D){yield;if(Date.now()>end){late=true;return false}
+   if(!tighten(D))return false;let u=-1,m=1e9;for(const w of vs){let n=0;for(let t=0;t<N;t++)n+=D[w][t];if(n>1&&n<m){m=n;u=w}}
+   if(u<0){for(const w of vs)T[V[w][0]][V[w][1]]=D[w].indexOf(1);return !mine.some(c=>active(c,T)&&problems(c,T).length)}
+   let n=0,mid=0;for(;n<m>>1;mid++)n+=D[u][mid];
+   for(const lowPart of [true,false]){const E2={...D};for(const w of vs)E2[w]=D[w].slice();for(let t=0;t<N;t++)if(t<mid!==lowPart)E2[u][t]=0;if(yield* rec(E2))return true;if(late)return false}
+   return false};
+  const D={};for(const w of vs)D[w]=dom0[w].slice();
+  if(!vs.some(w=>abs.has(w))&&!mine.some(c=>c.type==='cover'))for(let t=1;t<N;t++)D[vs[0]][t]=0;
+  return yield* rec(D)};
+ const groups={};V.forEach((_,i)=>(groups[root(i)]=groups[root(i)]||[]).push(i));let open=false;
+ for(const g of Object.values(groups).sort((a,b)=>a.length-b.length)){late=false;if(yield* search(g))continue;if(late){open=true;continue}return {unsat:true}}
+ return open?{}:{sat:T};
+}
+/* Passt eine neue zwingende Bedingung zu den übrigen zwingenden? */
+function* fits(next,prev,ms){
+ const T=allTimes(),A=hardOf(next,T),K=c=>JSON.stringify(c),old=new Set(hardOf(prev,T).map(K)),neu=A.filter(c=>!old.has(K(c))),R=A.filter(c=>old.has(K(c)));
+ /* erst schnell probieren, dann vollständig suchen */
+ const own=Object.keys(T).filter(k=>T[k].length>1).map(k=>({type:'own',must:true,x:k})),try1=yield* solve({T,nopin:true,rules:[...A,...own],R:ms>5000?16:4,N:ms>5000?30000:7000});
+ if(![...A,...own].some(c=>problems(c,try1).length))return {ok:true};
+ const all=yield* exact(A,T,ms);if(all.sat)return {ok:true};
+ if((yield* exact(neu,T,ms/4)).unsat)return {with:[]};
+ const pair=[];for(const r of R)if((yield* exact([...neu,r],T,ms/8)).unsat)pair.push(r);
+ if(pair.length)return {with:pair};
+ if(!all.unsat)return {open:true};
+ let core=R;for(const r of R){const c=core.filter(x=>x!==r);if((yield* exact([...neu,...c],T,ms/8)).unsat)core=c}
+ return {with:core,all:true};
+}
+/* Zeiten suchen; bleibt eine zwingende Bedingung offen, von einer genauen Lösung aus weiterrechnen */
+function* plan2(o={},ms=4000){
+ let T=yield* solve(o);const rl=o.rules||rules(),bad=T=>rl.some(c=>c.hard&&active(c,T)&&problems(c,T).length);if(!bad(T))return T;
+ const fix={};if(!o.nopin)for(const m of live())fix[m.id]=m.doses.map(d=>d.pin);
+ const e=yield* exact(rl.filter(c=>c.hard&&active(c,T)),timesOf(),ms,fix);
+ return e.sat?yield* solve({...o,start:e.sat}):T;
+}
+/* Welche einzelne Änderung würde den Widerspruch lösen? */
+let DIAG=null;
+/* Haken „Zeiten danach ausrichten“ (S.aim): erst der normale Plan, von dort aus so wenig Rot wie möglich */
+let aimT='';/* Zeiten der letzten Berechnung */
+const aimOn=()=>!!S.aim&&coverIds().length>0;
+function* planAll(){const T=yield* plan2();if(!aimOn())return T;return yield* solve({start:T,goal:{id:'goal',goal:true,type:'cover',must:false,xs:coverIds(),a:2}})}
+function* causes(){
+ const T0=timesOf(),all=rules(),must=all.filter(c=>c.must&&c.type!=='own'&&active(c,T0)),pins=live().some(m=>m.doses.some(d=>d.pin)),out=[];
+ const ok=function*(rl,nopin){const T=yield* plan2({rules:rl,nopin,R:3,N:6000},600);return !rl.some(c=>c.must&&active(c,T)&&problems(c,T).length)};
+ if(pins&&(yield* ok(all,true)))out.push({pins:true});
+ for(const np of pins&&!out.length?[false,true]:[false]){for(const c of must)if(yield* ok(all.filter(x=>x!==c&&!(x.sn&&x.sn.every(i=>i===c.id))),np))out.push({c,pins:np});if(out.length)break}
+ return out;
+}
+function diagnose(my){DIAG={busy:true,items:[]};showDiag();const it=causes();const go=()=>{if(my!==run)return;const e=Date.now()+30;let r;do r=it.next();while(!r.done&&Date.now()<e);if(!r.done)return setTimeout(go);DIAG={items:r.value};showDiag()};setTimeout(go)}
+function showDiag(){const b=$('diag');if(!DIAG){b.innerHTML='';return}if(DIAG.busy){b.innerHTML='<h3>Was hilft?</h3><p>Ich suche, woran es liegt …</p>';return}
+ b.innerHTML='<h3>Was hilft?</h3>'+(DIAG.items.length?`<p>${DIAG.items.length===1?'Rechnerisch reicht diese eine Änderung':'Rechnerisch reicht schon eine dieser Änderungen'}. Ob sie vertretbar ist, entscheidet die Tierarztpraxis.</p><ul>`+DIAG.items.map(({c,pins})=>`<li class="it"><span class="ic z">→</span><p>${c?`${esc(say(c))}${c.hard?' (zwingend)':''}<small>${c.sn?'automatisch durch das Kästchen „mit etwas Futter“':'ändern oder löschen'}${pins?', dazu die festgehaltenen Zeiten lösen':''}</small>`:'Die festgehaltenen Zeiten lösen<small>Dann darf der Plan sie passend verschieben.</small>'}</p><div class="ac">${c?c.id==='sleep'?'<button data-sl="1">Einstellen</button>':c.sn?snb(c):`<button data-ec="${c.id}">Ändern</button><button data-dc="${c.id}">Löschen</button>`:'<button data-un="1">Lösen und neu berechnen</button>'}</div></li>`).join('')+'</ul>':'<p>Eine einzelne Änderung reicht nicht. Mehrere Bedingungen widersprechen sich. Prüfe die oben genannten nacheinander.</p>')}
+const sorted=T=>{const o={};for(const k in T)o[k]=[...T[k]].sort((a,b)=>ord(a)-ord(b)).map(hm);return o};
+function compute(before,intro='',act=null){
+ const my=++run,was=before||sorted(timesOf());busy=true;const it=planAll();
+ $('sum').textContent='Ich suche die besten Zeiten …';$('calc').disabled=true;
+ const go=()=>{if(my!==run)return;const end=Date.now()+30;let r;do r=it.next();while(!r.done&&Date.now()<end);
+  if(!r.done)return setTimeout(go);
+  for(const m of live())r.value[m.id].forEach((t,i)=>m.doses[i].t=t);
+  aimT=aimOn()?JSON.stringify(timesOf()):'';busy=false;$('calc').disabled=false;const now=sorted(timesOf()),ch=[];
+  for(const k in now){if(!was[k])ch.push(`${nm(k)}: ${now[k].join(' · ')}`);else if(was[k].join()!==now[k].join())ch.push(`${nm(k)}: ${was[k].join(' · ')} → ${now[k].join(' · ')}`)}
+  build();commit();tell((intro?intro+' ':'')+(failed?hardFail?'Achtung: Eine zwingende Bedingung ist verletzt. Diese Zeiten nicht verwenden. Die Einzelheiten stehen ganz oben. ':'Achtung, nicht alle Muss-Bedingungen passen zusammen. Die Einzelheiten stehen ganz oben. ':'')+(ch.length?'Neue Zeiten: '+ch.join('; ')+'.':'Die Zeiten bleiben, wie sie sind.'),act);if(failed)diagnose(my)};
+ setTimeout(go);
+}
+
+/* Anzeige */
+$('ax').innerHTML=[0,6,12,18,24].map(h=>`<span style="left:${h/24*100}%">${String((h+6)%24).padStart(2,'0')}</span>`).join('');
+const pos=t=>ord(t)/DAY*100;
+const seg=(r,c)=>`<i class="${c}" style="left:${r.a/DAY*100}%;width:${(r.b-r.a)/DAY*100}%"></i>`;
+const sorder=m=>m.doses.map((d,i)=>({i,...d})).sort((a,b)=>ord(a.t)-ord(b.t));
+/* Form (Einzahl: Mehrzahl, leer = nicht zählbar) und Einheiten zum Antippen; alles andere trägt man selbst ein */
+const FORMS={Tablette:'Tabletten',Kapsel:'Kapseln',Tropfen:'Tropfen',Spritze:'Spritzen',Schub:'Schübe','Zäpfchen':'Zäpfchen',Kautablette:'Kautabletten',Beutel:'Beutel','Messlöffel':'Messlöffel',Pflaster:'Pflaster',Pulver:'',Paste:'',Saft:'','Öl':'',Salbe:''},UNITS=['mg','g','ml','%','µg','IE','mg/ml'];
+const stOf=m=>m.str?m.str+' '+(m.unit||''):'';
+const amtSay=(m,a)=>{const z=stOf(m).trim(),F=m.form||'',rate=/[%/]/.test(m.unit||'');
+ if(/^[\d.,/\s½¼¾⅓⅔]*\d?[\d½¼¾⅓⅔]$/.test(a)&&F){const one=/^[½¼¾⅓⅔]$/.test(a)||/^\d+\/\d+$/.test(a)||+a.replace(',','.')<=1,pl=Object.hasOwn(FORMS,F)?FORMS[F]:null;
+  return (pl===''?`${a} × ${F}`:`${a} ${one||pl===null?F:pl}`)+(z?(rate?', ':' à ')+z:'')}
+ return a?a+(z?', '+z:''):[F,z].filter(Boolean).join(F&&rate?', ':' ')};
+const amtOf=(m,i)=>amtSay(m,m.amt[sorder(m).findIndex(d=>d.i===i)]||'');
+/* Zeile „Wirkung“: S.show = ausgewählte Mittel; ohne eigene Auswahl zählen die aus „Es wirkt immer ein Mittel“ */
+const coverIds=()=>[...new Set(S.show||S.conds.filter(c=>c.type==='cover').flatMap(c=>c.xs))].filter(k=>{const m=med(k);return m&&m.on&&m.eff&&m.doses.length});
+function build(){
+ for(const m of S.meds)E[m.id]=m.eff;
+ const cv=coverIds();if(sel&&!(med(sel.k)&&med(sel.k).on&&med(sel.k).doses[sel.i]))sel=null;
+ $('rows').innerHTML=(live().some(m=>m.kind!=='f'||m.eff)?`<div class="row wk"><div><b>Wirkung</b>${cv.length?`<small>${esc(list(cv.map(nm)))}</small>`:''}</div><div class="tr"><div class="lay" id="l-tot"></div></div></div><div class="wkt"><span id="tot-t"></span><button id="tot-b">Mittel auswählen</button>${cv.length?`<label class="grp"><input type="checkbox" id="aim"${S.aim?' checked':''}><span><b>Zeiten danach ausrichten</b><small>Der Plan legt die Gaben so, dass möglichst wenig rot bleibt. Deine Bedingungen gehen vor.</small></span></label><small id="aim-t"></small>`:''}</div>`:'')+live().map(m=>`<div class="row"><div><b>${esc(m.name)}</b><small id="t-${m.id}"></small><span id="v-${m.id}" hidden></span></div><div class="tr" data-k="${m.id}"><div class="lay" id="l-${m.id}"></div>${m.doses.map((d,i)=>`<b class="k" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="1439" data-k="${m.id}" data-i="${i}" aria-label="${esc(m.name)}, Gabe ${i+1}"></b>`).join('')}</div></div>`).join('');
+ $('ttl').textContent=S.name||'Medikamentenplan für Tiere';if(document.activeElement!==$('pname'))$('pname').value=S.name;
+ const none=!S.meds.length;for(const e of document.querySelectorAll('.full'))e.hidden=none;$('calc').hidden=none;$('exb').hidden=!S.ex;$('who').hidden=!!S.ex;$('first').hidden=$('demo').hidden=!none;$('guide').hidden=!(none||helpOn);$('help').hidden=none;$('help').setAttribute('aria-expanded',helpOn);$('help').textContent=helpOn?'Anleitung schließen':'Anleitung';
+ document.querySelector('.hb').hidden=none;$('copy').hidden=none;$('print').hidden=none||inClaude;$('save').hidden=none||inClaude&&!dl;document.querySelectorAll('.lg').forEach(e=>e.hidden=!live().some(m=>m.eff));
+ for(const i of ['empty'])$(i).hidden=!!S.ex||none&&!S.name;$('empty').textContent='Diesen Plan löschen';who();
+ draw();
+}
+const doz=m=>`<div class="dz" role="group" aria-label="Einzelne Gaben von ${esc(m.name)}"><small>Einzelne Gaben aus- oder einschalten</small><div class="chs">${[...m.doses.map((d,i)=>({t:d.t,i})),...(m.paus||[]).map((d,i)=>({t:d.t,i,off:true}))].sort((a,b)=>ord(a.t)-ord(b.t)).map(d=>`<button data-dz="${m.id}|${d.i}|${d.off?1:''}" aria-pressed="${!d.off}" aria-label="Gabe um ${hm(d.t)} ${d.off?'einschalten':'ausschalten'}">${d.off?`<s>${hm(d.t)}</s> aus`:`${hm(d.t)} an`}</button>`).join('')}</div></div>`;
+const dose=v=>{const [k,i,off]=v.split('|'),m=med(k);if(!off&&m.doses.length<2)return tell(`Das ist die letzte Gabe von ${m.name}. Nimm dafür den Knopf „Ausschalten“ beim Mittel.`);
+ stop();mark();const t=(off?m.paus:m.doses)[+i].t,L=allD(m),d=L.find(d=>d.t===t&&!!d.off===!!off);if(off)delete d.off;else d.off=true;setD(m,L);sel=null;build();commit();
+ tell(`${m.name}: Die Gabe um ${hm(t)} ist ${off?'wieder eingeschaltet':'ausgeschaltet'}. Die anderen Zeiten bleiben stehen.`,['Rest neu berechnen',()=>{mark();compute()}])};
+const go=(m,h)=>`<a class="go" href="#m-${m.id}" data-go="${m.id}">${h}</a>`;
+let helpOn=false,sorting=false;
+const label=p=>p.name||'Ohne Namen';
+function who(){const a=Object.values(P).filter(p=>p.pid!==S.pid);a.push(S);a.sort((x,y)=>label(x).localeCompare(label(y),'de'));$('swbox').hidden=a.length<2;$('plans').innerHTML=a.map(p=>`<option value="${p.pid}"${p.pid===S.pid?' selected':''}>${esc(label(p))}</option>`).join('');$('newp').hidden=!S.meds.length}
+function draw(){
+ const T=timesOf(),res=rules().map(c=>({c,on:active(c,T),p:active(c,T)?problems(c,T):[]}));
+ const bad=new Set(),VL={},VM={},up=(o,k,v)=>{if(!(o[k]>=v))o[k]=v};/* Stufe je Gabe und je Mittel: 3 zwingend, 2 Muss, 1 Wunsch */
+ for(const r of res)if(r.p.length){const v=r.c.hard?3:r.c.must?2:1;if(r.c.type!=='cover'&&r.c.x!=='*')for(const k of parts(r.c))up(VM,k,v);for(const p of r.p)for(const d of p.d){if(r.c.must)bad.add(d.join('|'));up(VL,d.join('|'),v);up(VM,d[0],v)}}
+ const q=rules().filter(c=>c.type==='quiet'&&c.x==='*').map(c=>{const a=ord(c.a),b=ord(c.b);return a<b?seg({a,b},'sl'):seg({a,b:DAY},'sl')+seg({a:0,b},'sl')}).join('');
+ for(const m of live()){$('l-'+m.id).innerHTML=(m.eff?runs(t=>level(m.eff,T[m.id],t)).filter(r=>r.v).map(r=>seg(r,'l'+r.v)).join(''):'')+q;$('t-'+m.id).textContent=sorder(m).map(d=>hm(d.t)).join(' · ')+(m.paus?' · aus: '+m.paus.map(d=>hm(d.t)).join(', '):'')}
+ const cv=coverIds();if($('l-tot')){const R=cv.length?runs(t=>best(cv,T,t)):[],red=joined(runs(t=>best(cv,T,t)<2?1:0)).filter(r=>r.v);
+  $('l-tot').innerHTML=R.map(r=>seg(r,'l'+(r.v<2?0:r.v))).join('');
+  $('tot-t').textContent=!cv.length?'Wähle aus, welche Mittel zählen. Die Zeile wird grün, wo eins davon wirkt, sonst rot.':!red.length?'Rund um die Uhr wirkt mindestens eins davon.':red[0].b-red[0].a>=DAY?'Rot: den ganzen Tag':'Rot: '+list(red.map(r=>`${hm(START+r.a)}–${hm(START+r.b)}`))+' Uhr';
+  if($('aim-t')){const pn=live().filter(m=>m.doses.some(d=>d.pin)).map(m=>m.name),ng=cv.map(med).filter(m=>m.doses.length>1&&!halfDay(m)&&!S.conds.some(c=>(c.type==='gap'||c.type==='even')&&c.x===m.id)).map(m=>m.name);
+   $('aim-t').textContent=!S.aim||busy?'':[red.length&&aimT===JSON.stringify(T)?'Weniger Rot habe ich mit deinen Bedingungen nicht gefunden.'+(pn.length?` Festgehalten und deshalb nicht verschoben: ${list(pn)}.`:''):'',ng.length?`Kein Mindestabstand eingetragen bei: ${list(ng)}. Die Gaben können deshalb ungleich verteilt sein.`:''].filter(Boolean).join(' ')}}
+ document.querySelectorAll('.k').forEach(b=>{const k=b.dataset.k,i=+b.dataset.i,t=T[k][i];b.style.left=pos(t)+'%';b.style.setProperty('--c',[med(k).kind==='f'?'var(--gold)':'var(--ok)','var(--wish)','var(--bad)','var(--gap)'][busy?0:VL[k+'|'+i]||0]);b.classList.toggle('vi',!busy&&!!VL[k+'|'+i]);b.setAttribute('aria-valuenow',t);b.setAttribute('aria-valuetext',hm(t));b.classList.toggle('on',!!sel&&sel.k===k&&(sel.i===i||together(med(k))))});
+ for(const m of live()){const e=$('v-'+m.id),v=busy?0:VM[m.id]||0;e.hidden=!v;e.className='vt v'+v;e.textContent=v?['','! Wunsch','! Muss','! Zwingend'][v]:''}
+ const vl=res.filter(r=>r.p.length).sort((a,b)=>(b.c.hard?3:b.c.must?2:1)-(a.c.hard?3:a.c.must?2:1));
+ $('tv').innerHTML=busy||!live().length?'':!vl.length?'<p class="vok">✓ Keine Widersprüche</p>':`<h3>${vl.length===1?'1 Widerspruch':vl.length+' Widersprüche'}</h3><ul>${vl.map(({c,p})=>{const v=c.hard?3:c.must?2:1;return `<li><span class="vt v${v}">${['','Wunsch','Muss','Zwingend'][v]}</span><span>${esc(say(c))}<small>${esc(p.map(x=>x.s()).join('; '))}</small></span></li>`}).join('')}</ul>`;
+ $('selt').textContent=sel?together(med(sel.k))?`${nm(sel.k)}: ${list(sorder(med(sel.k)).map(d=>hm(d.t)))}`:`${nm(sel.k)} um ${hm(T[sel.k][sel.i])}`:'Tippe einen Strich an, um ihn fein zu verschieben.';$('earl').disabled=$('late').disabled=!sel;$('grp').checked=!!S.grp;$('grp-l').hidden=!live().some(m=>m.kind!=='f'&&m.doses.length>1);
+
+ const hard=res.filter(r=>r.c.must&&r.p.length),soft=res.filter(r=>!r.c.must&&!r.c.auto&&r.p.length),apart=res.filter(r=>r.c.auto&&r.p.length);
+ failed=hard.length>0;hardFail=hard.some(r=>r.c.hard);hard.sort((a,b)=>!!b.c.hard-!!a.c.hard);$('hw').hidden=busy||!hardFail;
+ if(!busy)$('sum').textContent=!live().length?'Noch nichts eingetragen.':hardFail?'Achtung: Eine zwingende Bedingung ist verletzt. Diese Zeiten nicht verwenden.':hard.length?`Achtung: ${hard.length===1?'1 Muss-Bedingung ist':hard.length+' Muss-Bedingungen sind'} verletzt.`:(res.some(r=>r.c.hard)?'Alle zwingenden und alle Muss-Bedingungen sind eingehalten.':'Alle Muss-Bedingungen sind eingehalten.')+(soft.length?` ${soft.length===1?'1 Wunsch ist':soft.length+' Wünsche sind'} nicht ganz erfüllt.`:'')+(apart.length?` Nicht im 12-Stunden-Abstand: ${list(apart.map(r=>nm(r.c.x)))}.`:'');
+ const far=busy?[]:apart.filter(r=>r.p[0].m>30);$('near').hidden=!far.length;
+ $('nlist').innerHTML=far.map(r=>{const m=med(r.c.x),d=m.doses.map(d=>d.t),pn=m.doses.filter(d=>d.pin).map(d=>hm(d.t));return `<li class="it"><span class="ic w">!</span><p><b>${esc(m.name)}: nur ${dur(dist(d[0],d[1]))} zwischen ${hm(d[0])} und ${hm(d[1])}</b><small>${pn.length?`${pn.join(' und ')} Uhr ist festgehalten und kann sich deshalb nicht verschieben.`:'Andere Bedingungen oder festgehaltene Zeiten lassen keine 12 Stunden zu.'}</small></p>${pn.length?`<div class="ac"><button class="pri" data-free="${m.id}">Lösen und neu berechnen</button></div>`:''}</li>`}).join('');
+ $('alarm').hidden=busy||!hard.length;$('alist').innerHTML=hard.map(r=>`<li class="it"><span class="ic v">!</span><p><b>${esc(say(r.c))}${r.c.hard?' (zwingend)':''}</b><small>${esc(r.p.map(p=>p.s()).join('; '))}</small></p>${few(r.c)?`<div class="ac">${fixb(r.c)}</div>`:''}</li>`).join('');
+
+ const sr=res.find(r=>r.c.id==='sleep');$('sl-on').checked=S.sleep.on;for(const k of ['a','b'])if(document.activeElement!==$('sl-'+k))$('sl-'+k).value=hm(S.sleep[k]);
+ $('sl-s').textContent=!sr?'Ausgeschaltet: Gaben sind jetzt auch nachts möglich.':sr.p.length?'In der Schlafenszeit liegt noch: '+sr.p.map(p=>p.s()).join(', '):live().length?'Eingehalten: In dieser Zeit gibt es keine Gabe.':'';
+ const np=live().reduce((n,m)=>n+m.doses.filter(d=>d.pin).length,0);$('pins').hidden=!np;$('pint').textContent=np===1?'1 Zeit ist festgehalten und bleibt beim Berechnen stehen.':`${np} Zeiten sind festgehalten und bleiben beim Berechnen stehen.`;
+ const ev={};for(const m of live())m.doses.forEach((d,i)=>(ev[d.t]=ev[d.t]||[]).push({m,i,d}));const nT=Object.keys(ev).length;
+ for(const m of live())(m.paus||[]).forEach((d,j)=>(ev[d.t]=ev[d.t]||[]).push({m,j,d,off:true}));
+ $('plan').innerHTML=Object.keys(ev).map(Number).sort((a,b)=>ord(a)-ord(b)).map(t=>`<li${ev[t].every(q=>q.off)?' class="noprint"':''}><time>${hm(t)}</time><span>${ev[t].map(({m,i,d,off,j})=>{if(off){const z=amtSay(m,d.a);return `<div class="noprint aus"><span>${go(m,`<s>${esc(m.name)}${z?' ('+esc(z)+')':''}</s>`)}<small>Gabe ausgeschaltet</small></span><button data-dz="${m.id}|${j}|1" aria-label="${esc(m.name)} um ${hm(t)} einschalten">Einschalten</button></div>`}const a=amtOf(m,i),b=bad.has(m.id+'|'+i);return `<div><span class="${b?'bad':''}">${go(m,esc(m.name)+(a?' ('+esc(a)+')':''))}${b?' – passt nicht':''}${m.snack?'<small>mit etwas Futter</small>':''}${m.note?`<small>${esc(m.note)}</small>`:''}</span><button data-pin="${m.id}|${i}" aria-pressed="${d.pin}" aria-label="${esc(m.name)} um ${hm(t)} ${d.pin?'lösen':'festhalten'}">${d.pin?'Fest · lösen':'Festhalten'}</button></div>`}).join('')}</span></li>`).join('')+S.meds.filter(m=>m.on&&!m.doses.length).map(m=>`<li><time>Extra</time><span>${go(m,esc(m.name))}<small>${esc(m.note||'nicht täglich')}</small></span></li>`).join('')||'<li><span></span><span>Füge unten das erste Medikament hinzu.</span></li>';
+
+ const own=m=>{const L=res.filter(({c,p})=>c.type!=='bundle'&&(c.type!=='own'||p.length)&&(parts(c).includes(m.id)||c.x==='*'&&m.doses.length)).map(({c,on,p})=>{
+   const q=c.x==='*'?p.filter(x=>x.d.some(d=>d[0]===m.id)):p,run=on&&m.on,k=!run?'z':q.length?(c.must?'v':'w'):'';let t=say(c);
+   if(t.startsWith(m.name)){t=t.slice(m.name.length).replace(/^[: ]+/,'');t=t[0].toUpperCase()+t.slice(1)}
+   return {k,h:`<li><span class="ic ${k}" role="img" aria-label="${k==='z'?'ruht':k?'nicht eingehalten':'eingehalten'}">${k==='z'?'–':k?'!':'✓'}</span><span>${esc(t)}${c.hard?' <b>(zwingend)</b>':c.must||c.auto?'':' (Wunsch)'}${k==='z'?'<small>ruht gerade</small>':q.length?`<small class="${c.must?'pb':'pw'}">${esc(q.map(x=>x.s()).join('; '))}</small>`:''}<span class="lk">${c.id==='sleep'?'<button data-sl="1">Schlafenszeit einstellen</button>':c.auto||c.type==='own'?`<button data-ev="${m.id}">Eigenen Abstand eintragen</button>`:c.sn?snb(c):`<button data-ec="${c.id}" aria-label="Bedingung ändern: ${esc(say(c))}">Ändern</button><button data-dc="${c.id}" aria-label="Bedingung löschen: ${esc(say(c))}">Löschen</button>`}</span></span></li>`}});
+  if(!L.length)return '<small class="own">Noch keine Bedingungen eingetragen.</small>';
+  const a=L.filter(l=>l.k!=='z'),g=a.filter(l=>!l.k).length;
+  return `<div class="own"><small><b>${a.length?g===a.length?(g===1?'Die Bedingung ist eingehalten':`Alle ${g} Bedingungen sind eingehalten`):`${g} von ${a.length} Bedingungen eingehalten`:'Bedingungen ruhen'}</b></small><ul>${L.sort((x,y)=>'vwxz'.indexOf(x.k||'x')-'vwxz'.indexOf(y.k||'x')).map(l=>l.h).join('')}</ul></div>`};
+ const so=sorting&&S.meds.length>1;$('sort').hidden=S.meds.length<2;$('sort').setAttribute('aria-pressed',so);$('sort').textContent=so?'Fertig':'Reihenfolge ändern';$('ordl').hidden=!so;$('meds').hidden=$('addm').hidden=so;$('medp').hidden=so;
+ $('ordl').innerHTML=so?S.meds.map((m,i)=>`<li><span>${esc(m.name)}</span><button data-mv="${m.id}|-1" aria-label="${esc(m.name)} nach oben"${i?'':' disabled'}>↑</button><button data-mv="${m.id}|1" aria-label="${esc(m.name)} nach unten"${i<S.meds.length-1?'':' disabled'}>↓</button></li>`).join(''):'';
+ $('meds').innerHTML=S.meds.map(m=>{const g=m.kind==='m'&&m.doses.length>1&&!halfDay(m)&&!S.conds.some(c=>(c.type==='gap'||c.type==='even')&&c.x===m.id);return `<li id="m-${m.id}" tabindex="-1" class="it${m.on?'':' off'}"><label class="sw"><input type="checkbox" id="on-${m.id}" data-on="${m.id}"${m.on?' checked':''} aria-label="${esc(m.name)} berücksichtigen"><span></span></label><p><b>${esc(m.name)}</b><small>${m.kind==='n'?'Nahrungsergänzung · ':m.kind==='f'?'Futter · ':''}${m.on?(m.doses.length?`${tot(m)}× täglich${m.paus?`, ${m.paus.length===1?'1 Gabe':m.paus.length+' Gaben'} ausgeschaltet`:''}`:'nicht täglich'):'ausgeschaltet, zählt gerade nicht mit'}${amtSay(m,'')?' · '+esc(amtSay(m,'')):''}${m.note?' · '+esc(m.note):''}</small>${m.eff?`<small>Wirkung: ${effSay(m.eff)}</small>`:''}${g?'<small class="hint">Für die Gaben ist kein Mindestabstand eingetragen.</small>':''}${m.snack&&fasting(m.id).length?`<small class="pw">${CLASH}</small>`:''}</p><div class="ac"><button data-cm="${m.id}" aria-label="Bedingung für ${esc(m.name)} hinzufügen">+ Bedingung</button><button data-em="${m.id}">Ändern</button><button data-of="${m.id}" aria-label="${esc(m.name)} ${m.on?'vorübergehend ausschalten':'wieder einschalten'}"${m.on?'':' class="pri"'}>${m.on?'Ausschalten':'Einschalten'}</button><button data-dm="${m.id}" aria-label="${esc(m.name)} entfernen">Entfernen</button></div>${m.on&&tot(m)>1?doz(m):''}${m.kind==='f'||!m.doses.length?'':`<label class="snk"><input type="checkbox" data-snk="${m.id}"${m.snack?' checked':''}>mit etwas Futter geben</label>`}${own(m)}</li>`}).join('')||'<li class="it"><span></span><p>Noch nichts eingetragen.</p></li>';
+ $('conds').innerHTML=res.filter(r=>r.c.id!=='sleep'&&r.c.type!=='own'&&!r.c.auto).map(({c,on,p})=>{const s=!on?'z':p.length?(c.must?'v':'w'):'';return `<li class="it${on?'':' off'}"><span class="ic ${s}" role="img" aria-label="${!on?'ruht':p.length?'nicht erfüllt':'erfüllt'}">${!on?'–':p.length?'!':'✓'}</span><p>${esc(say(c))}<small>${c.hard?'Zwingend':c.must?'Muss':'Wunsch'}${c.sn?' · automatisch':''}${on?'':c.type==='cover'?' · ruht, weil keins davon mit Wirkdauer aktiv ist':' · ruht, weil etwas davon ausgeschaltet oder nicht täglich ist'}${c.type==='bundle'?` · jetzt ${nT} Uhrzeiten`:''}</small>${p.length?`<small class="${c.must?'pb':'pw'}">${esc(p.map(x=>x.s()).join('; '))}</small>`:''}</p><div class="ac">${c.sn?snb(c):`<button data-ec="${c.id}">Ändern</button><button data-dc="${c.id}" aria-label="Bedingung löschen: ${esc(say(c))}">Löschen</button>`}</div></li>`}).join('')||'<li class="it"><span></span><p>Noch keine Bedingungen. Ohne Bedingungen verteilt der Plan die Gaben nur gleichmäßig.</p></li>';
+}
+const CLASH='Achtung: Hier ist „nüchtern“ und „mit etwas Futter“ zugleich eingetragen. Das widerspricht sich.';
+const effSay=e=>`ab ${dur(e[0]*60)}, voll bis ${dur(e[1]*60)}, nachlassend bis ${dur(e[2]*60)}, zu Ende nach ${dur(e[3]*60)}`;
+let mfn=null;
+function tell(t,act){$('bar').hidden=false;$('msg').textContent=t;mfn=act?act[1]:null;$('mact').hidden=!act;if(act)$('mact').textContent=act[0];$('undo').hidden=!undo.length}
+$('mact').onclick=()=>mfn&&mfn();
+/* before every change */
+const mark=()=>{undo.push(clone(S));if(undo.length>40)undo.shift()};
+$('hide').onclick=()=>$('bar').hidden=true;
+$('undo').onclick=()=>{if(!undo.length)return;run++;busy=false;$('calc').disabled=false;S=undo.pop();build();commit();tell('Letzte Änderung zurückgenommen.')};
+
+/* Speichern: im Browser, und über den Link zusätzlich im Konto */
+const KEY='medikamentenplan1';let col=null,dbT=0,flushing=false;const dirty=new Set();
+const local=p=>{try{localStorage.setItem('mp:'+p.pid,JSON.stringify(p))}catch(e){}},remember=()=>{try{localStorage.setItem('mp-cur',S.pid)}catch(e){}};
+async function flush(){if(!col||flushing)return;flushing=true;while(dirty.size){const id=dirty.values().next().value,p=P[id];dirty.delete(id);
+  try{await col.doc(id).set(p?{json:JSON.stringify(p),at:p.at}:{gone:true,at:Date.now()});$('where').textContent=WH.db}catch(e){dirty.add(id);$('where').textContent='Der Plan konnte gerade nicht in deinem Konto gespeichert werden. Lade ihn zur Sicherheit als Datei herunter.';break}}flushing=false}
+function commit(){DIAG=null;showDiag();S.at=Date.now();if(S.ex)return;P[S.pid]=S;local(S);remember();dirty.add(S.pid);clearTimeout(dbT);dbT=setTimeout(flush,600)}
+/* Speichern ohne geänderte Zeiten: die Ursachensuche bleibt stehen */
+const save2=()=>{const d=DIAG;commit();DIAG=d;showDiag()};
+const newest=()=>Object.values(P).sort((a,b)=>b.at-a.at)[0];
+function open(p){stop();if($('dlg').open)$('dlg').close();S=p;undo=[];sel=null;DIAG=null;showDiag();helpOn=sorting=false;$('bar').hidden=true;if(P[S.pid])remember();build()}
+const WH={file:'<b>Wichtig: Die Pläne bleiben nur in diesem Browser auf diesem Gerät.</b> Nichts davon geht ins Internet. Werden die Browserdaten gelöscht, können die Pläne verschwinden. Sichere wichtige Pläne deshalb mit „Diesen Plan als Datei herunterladen“. Auf einem anderen Gerät oder in einem anderen Browser holst du sie mit „Plan aus Datei laden“ zurück.',db:'Deine Änderungen werden in deinem Konto gespeichert und erscheinen auf allen Geräten, auf denen du diesen Link öffnest. Die heruntergeladene Datei läuft ohne Internet in jedem Browser am Computer. „Leere Datei zum Weitergeben“ enthält keine Eintragungen.'};
+function clean(o,pid){
+ if(!o||!Array.isArray(o.meds)||!Array.isArray(o.conds))return null;
+ const s=(x,n=120)=>typeof x==='string'?x.slice(0,n):'',num=x=>Number.isFinite(x),id=x=>typeof x==='string'&&/^[a-z0-9]{1,20}$/i.test(x);
+ const meds=o.meds.filter(m=>m&&id(m.id)).slice(0,60).map(m=>({id:m.id,name:s(m.name)||'Ohne Namen',kind:['f','n'].includes(m.kind)?m.kind:'m',on:!!m.on,doses:(Array.isArray(m.doses)?m.doses:[]).filter(d=>d&&num(d.t)).slice(0,8).map(d=>({t:mod(Math.round(d.t)),pin:!!d.pin})),amt:(Array.isArray(m.amt)?m.amt:[]).slice(0,8).map(a=>s(a,60)),note:s(m.note,200),eff:Array.isArray(m.eff)&&m.eff.length===4&&m.eff.every(x=>num(x)&&x>=0&&x<=72)?m.eff:null,free:!!m.free,...(m.snack&&m.kind!=='f'?{snack:true}:{}),...(Array.isArray(m.paus)&&Array.isArray(m.doses)&&m.doses.some(d=>d&&num(d.t))&&m.paus.some(d=>d&&num(d.t))?{paus:m.paus.filter(d=>d&&num(d.t)).slice(0,8).map(d=>({t:mod(Math.round(d.t)),a:s(d.a,60)}))}:{}),...(m.kind!=='f'?Object.fromEntries([['form',40],['str',20],['unit',20]].map(([k,n])=>[k,s(m[k],n).trim()]).filter(q=>q[1])):{})}));
+ const has=k=>meds.some(m=>m.id===k);
+ const conds=o.conds.map(c=>c&&c.type==='apart'&&!num(c.b)?{...c,b:c.a}:c).filter(c=>{if(!c||!id(c.id)||!TYPES[c.type])return false;const f=TYPES[c.type].f;
+  if(f.includes('x')&&!has(c.x))return false;if(f.includes('x*')&&c.x!=='*'&&!has(c.x))return false;if(f.includes('y')&&!has(c.y))return false;
+  if(f.includes('xs')&&!(Array.isArray(c.xs)&&c.xs.length&&c.xs.every(has)))return false;
+  if(f.includes('ds')&&!(Array.isArray(c.ds)&&c.ds.length&&c.ds.every(k=>typeof k==='string'&&Object.hasOwn(TOD,k))))return false;
+  if(f.some(q=>q[0]==='a'||q==='lv')&&!num(c.a))return false;return !(f.some(q=>q[0]==='b'&&q!=='bo')&&!num(c.b))}).slice(0,200).map(c=>{const r={id:c.id,type:c.type,must:!!c.must||!!c.hard,...(c.hard&&c.type!=='bundle'?{hard:true}:{}),...(c.all&&['pre','post'].includes(c.type)?{all:true}:{}),...(c.free&&['pre','post'].includes(c.type)?{free:true}:{})};for(const k of ['x','y','xs','ds','a','b'])if(c[k]!==undefined&&c[k]!==null)r[k]=c[k];return r});
+ let sleep=o.sleep;if(!(sleep&&num(sleep.a)&&num(sleep.b))){const i=conds.findIndex(c=>c.type==='quiet'&&c.x==='*'&&c.must);sleep=i<0?{on:false,a:1380,b:420}:{on:true,...conds.splice(i,1)[0]}}
+ sleep={on:!!sleep.on,a:mod(Math.round(sleep.a)),b:mod(Math.round(sleep.b))};
+ return {v:1,pid:id(o.pid)?o.pid:pid||uid(),...(o.ex?{ex:true}:{}),sleep,at:num(o.at)?o.at:0,name:s(o.name,80),meds,conds,...(o.grp?{grp:true}:{}),...(o.aim?{aim:true}:{}),...(Array.isArray(o.show)?{show:[...new Set(o.show.filter(has))]}:{})};
+}
+{let a=null,last=null;
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mp:')){let p=null;try{p=clean(JSON.parse(localStorage.getItem(k)),k.slice(3))}catch(e){}if(p&&!p.ex)P[p.pid]=p}}
+  if(!P.main){const o=JSON.parse(localStorage.getItem(KEY)),p=o&&clean(o,'main');if(p)P.main=p}last=localStorage.getItem('mp-cur')}catch(e){}
+ try{const o=JSON.parse($('start').textContent);a=o&&clean(o)}catch(e){}
+ if(a){if(!P[a.pid]||a.at>P[a.pid].at)P[a.pid]=a;S=P[a.pid]}else S=P[last]||newest()||S}
+const CSS=$('css').outerHTML,APP=$('app').innerHTML,CODE=$('code').outerHTML;
+const fileText=p=>{const e='</'+'script>';return '<!DOCTYPE html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="copyright" content="© 2026 Anne Ruppert. Lizenz: GNU AGPL v3.0">\n<link rel="license" href="https://www.gnu.org/licenses/agpl-3.0.html">\n<!--\nMedikamentenplan für Tiere\nCopyright (C) 2026 Anne Ruppert\nSPDX-License-Identifier: AGPL-3.0-only\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU Affero General Public License as published by\nthe Free Software Foundation, version 3 of the License.\n\nThis program is distributed in the hope that it will be useful,\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the\nGNU Affero General Public License for more details.\n\nThe full license text is included in this file. See also https://www.gnu.org/licenses/.\n-->\n<title>Medikamentenplan für Tiere</title>\n'+CSS+'\n</head>\n<body>\n<div id="app">'+APP+'</div>\n<script type="application/json" id="start">'+JSON.stringify(p||null).replace(/</g,'\\u003c')+e+'\n'+CODE+'\n</body>\n</html>\n'};
+
+/* Verschieben */
+let drag=null,bub=null;
+/* S.grp: alle Gaben eines Mittels wandern zusammen, damit die Abstände gleich bleiben (außer Futter) */
+const shift=(k,i,t)=>{const m=med(k),d=m.doses[i],n=mod(Math.round(t/5)*5),by=n-d.t;for(const q of together(m)?m.doses:[d]){q.t=mod(q.t+by);q.pin=true}if(together(m)&&m.paus)for(const q of m.paus)q.t=mod(q.t+by);draw();if(bub){bub.style.left=pos(d.t)+'%';bub.textContent=hm(d.t)}};
+const stop=()=>{run++;busy=false;$('calc').disabled=false};
+const moved=()=>{commit();tell((sel&&together(med(sel.k))?`Alle Gaben von ${nm(sel.k)} bleiben jetzt fest.`:'Diese Zeit bleibt jetzt fest.')+' Soll der Rest dazu passend neu berechnet werden?',['Rest berechnen',()=>{mark();compute()}])};
+$('rows').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();stop();b.setPointerCapture(e.pointerId);const k=b.dataset.k,i=+b.dataset.i;drag={k,i,tr:b.parentElement,x:e.clientX,go:false};sel={k,i};draw()});
+$('rows').addEventListener('pointermove',e=>{if(!drag)return;if(!drag.go){if(Math.abs(e.clientX-drag.x)<4)return;mark();drag.go=true;bub=document.createElement('div');bub.className='bub';drag.tr.appendChild(bub)}
+ const r=drag.tr.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),.999);shift(drag.k,drag.i,Math.round((START+x*DAY)/15)*15)});
+const end=()=>{if(bub)bub.remove();bub=null;if(drag&&drag.go)moved();drag=null};
+$('rows').addEventListener('pointerup',end);$('rows').addEventListener('pointercancel',end);
+$('rows').addEventListener('focusin',e=>{const b=e.target.closest('.k');if(b&&!drag){sel={k:b.dataset.k,i:+b.dataset.i};draw()}});
+const nudge=n=>{if(!sel)return;stop();mark();shift(sel.k,sel.i,med(sel.k).doses[sel.i].t+n);moved()};
+$('rows').addEventListener('keydown',e=>{const n=e.key==='ArrowLeft'?-5:e.key==='ArrowRight'?5:0;if(n&&e.target.closest('.k')){e.preventDefault();nudge(n)}});
+$('grp').onchange=e=>{if(e.target.checked)S.grp=true;else delete S.grp;if(!busy)save2();draw()};
+$('earl').onclick=()=>nudge(-5);$('late').onclick=()=>nudge(5);
+$('rows').addEventListener('click',e=>{if(e.target.closest('#tot-b'))showForm()});
+$('rows').addEventListener('change',e=>{if(e.target.id!=='aim')return;stop();mark();if(e.target.checked){S.aim=true;build();compute(null,'Die Zeiten richten sich jetzt nach der Zeile „Wirkung“.')}else{delete S.aim;build();commit();tell('Die Zeiten bleiben, richten sich aber nicht mehr nach der Zeile „Wirkung“.')}$('aim').focus({preventScroll:true})});
+$('plan').onclick=e=>{const y=e.target.closest('[data-dz]');if(y)return dose(y.dataset.dz);const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(sorting){sorting=false;draw()}const l=$('m-'+g.dataset.go);if(!l)return;
+  l.style.scrollMarginTop=($('bar').hidden?8:$('bar').offsetHeight+20)+'px';l.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});l.focus({preventScroll:true});l.classList.remove('hit');void l.offsetWidth;l.classList.add('hit');return}
+ const b=e.target.closest('[data-pin]');if(!b)return;stop();const [k,i]=b.dataset.pin.split('|'),d=med(k).doses[i];mark();d.pin=!d.pin;draw();commit();const z=document.querySelector(`[data-pin="${k}|${i}"]`);if(z)z.focus();
+ tell(d.pin?`${nm(k)} bleibt fest bei ${hm(d.t)}.`:`${nm(k)} um ${hm(d.t)} ist gelöst und darf sich beim nächsten Berechnen wieder verschieben.`)};
+$('calc').onclick=()=>{mark();compute()};
+
+$('nlist').onclick=e=>{const b=e.target.closest('[data-free]');if(!b)return;mark();for(const d of med(b.dataset.free).doses)d.pin=false;build();compute(null,`${nm(b.dataset.free)} ist gelöst.`)};
+const freeAll=()=>{mark();for(const m of S.meds)for(const d of m.doses)d.pin=false;build();compute(null,'Alle Zeiten sind gelöst.')};
+$('unpin').onclick=freeAll;
+$('diag').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.un)return freeAll();if(b.dataset.sl)return $('slt').scrollIntoView({block:'center'});condAct(b)};
+$('help').onclick=()=>{helpOn=!helpOn;build();if(helpOn)$('guide').scrollIntoView({block:'nearest'})};
+$('first').onclick=()=>medForm();
+$('demo').onclick=()=>{open(clone(DEMO));scrollTo(0,0)};
+$('own').onclick=()=>open(newest()&&!newest().meds.length?newest():blank());
+$('newp').onclick=()=>{open(blank());$('pname').focus()};
+$('plans').onchange=e=>{const p=P[e.target.value];if(p)open(p)};
+/* Reihenfolge: ändert nur die Anzeige, nie die Zeiten */
+$('sort').onclick=()=>{sorting=!sorting;draw()};
+$('ordl').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b||b.disabled)return;const [id,d]=b.dataset.mv.split('|'),i=S.meds.findIndex(m=>m.id===id),j=i+ +d;if(i<0||j<0||j>=S.meds.length)return;
+ const again=busy;stop();mark();[S.meds[i],S.meds[j]]=[S.meds[j],S.meds[i]];build();commit();const q=x=>document.querySelector(`[data-mv="${id}|${x}"]`),f=q(d);(f&&!f.disabled?f:q(-d)).focus({preventScroll:true});if(again)compute()};
+/* Schlafenszeit */
+$('sl-on').onchange=e=>{mark();S.sleep.on=e.target.checked;build();compute(null,`Schlafenszeit ist ${S.sleep.on?'eingeschaltet':'ausgeschaltet'}.`)};
+let slT=0;const slSet=()=>{clearTimeout(slT);const a=pm($('sl-a').value),b=pm($('sl-b').value);
+ if(!(a>=0&&b>=0)||a===b)return tell('Bitte bei der Schlafenszeit zwei verschiedene Uhrzeiten eintragen. Bis dahin gilt weiter '+hm(S.sleep.a)+' bis '+hm(S.sleep.b)+'.');
+ if(a===S.sleep.a&&b===S.sleep.b)return;mark();S.sleep.a=a;S.sleep.b=b;build();if(S.sleep.on)compute(null,'Schlafenszeit geändert.');else{commit();tell('Schlafenszeit gespeichert. Sie ist noch ausgeschaltet.')}};
+for(const k of ['a','b']){$('sl-'+k).onchange=()=>{clearTimeout(slT);slT=setTimeout(slSet,900)};$('sl-'+k).onblur=()=>{if(pm($('sl-'+k).value)>=0)slSet();else $('sl-'+k).value=hm(S.sleep[k])}}
+
+/* Medikamente */
+$('meds').addEventListener('change',e=>{const q=e.target.dataset.snk;if(q){const m=med(q);mark();if(e.target.checked)m.snack=true;else delete m.snack;build();document.querySelector(`[data-snk="${q}"]`).focus({preventScroll:true});return compute(null,`${m.name}: ${m.snack?'mit etwas Futter':'ohne Futter'}.`)}
+ const k=e.target.dataset.on;if(!k)return;const w=sorted(timesOf());mark();med(k).on=e.target.checked;build();$('on-'+k).focus({preventScroll:true});compute(w,`${nm(k)} ist ${med(k).on?'wieder eingeschaltet':'ausgeschaltet. Angaben und Bedingungen bleiben gespeichert'}.`)});
+$('meds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sl)return $('slt').scrollIntoView({block:'center'});if(b.dataset.ec||b.dataset.dc||b.dataset.fx)return condAct(b);if(b.dataset.ev)return condForm(null,b.dataset.ev,'even');if(b.dataset.cm)return condForm(null,b.dataset.cm);if(b.dataset.em)return medForm(med(b.dataset.em));if(b.dataset.dz){const v=b.dataset.dz,k=v.split('|')[0],n=[...b.parentElement.children].indexOf(b);dose(v);const q=document.querySelectorAll(`#m-${k} [data-dz]`)[n];if(q)q.focus({preventScroll:true});return}if(b.dataset.of){const k=b.dataset.of;$('on-'+k).click();const q=document.querySelector(`[data-of="${k}"]`);if(q)q.focus({preventScroll:true});return}
+ const k=b.dataset.dm,m=med(k),w=sorted(timesOf()),n=S.conds.length;mark();S.meds=S.meds.filter(x=>x!==m);
+ S.conds=S.conds.map(c=>c.xs?{...c,xs:c.xs.filter(q=>q!==k)}:c).filter(c=>c.xs?c.xs.length:!parts(c).includes(k));const g=n-S.conds.length;
+ build();compute(w,`${m.name} ist entfernt${g?`, dazu ${g===1?'1 Bedingung':g+' Bedingungen'}`:''}.`)});
+const condAct=b=>{if(b.dataset.em)return medForm(med(b.dataset.em));const c=S.conds.find(c=>c.id===(b.dataset.ec||b.dataset.dc||b.dataset.fx));if(!c)return;if(b.dataset.fx){mark();S.conds=S.conds.map(q=>q===c?c.all?{...c,all:undefined}:{...c,type:'pre',b:c.a}:q);build();return compute(null,'Bedingung geändert.')}if(b.dataset.ec)return condForm(c);const t=say(c);mark();S.conds=S.conds.filter(x=>x!==c);build();compute(null,`Gelöscht: ${t}.`)};
+$('alist').onclick=$('conds').onclick=e=>{const b=e.target.closest('button');if(b)condAct(b)};
+$('addm').onclick=()=>medForm();$('addc').onclick=()=>condForm();
+const dec=x=>String(x).replace('.',','),rd=id=>{const v=$(id).value.trim().replace(',','.');return v===''?NaN:+v};
+const foot='<p id="err" role="alert"></p><div class="acts"><button class="pri" type="submit">Übernehmen</button><button type="button" id="no">Abbrechen</button></div>';
+let submit=null;$('frm').onsubmit=e=>{e.preventDefault();const r=submit();if(r)$('err').textContent=r;else $('dlg').close()};
+const show=()=>{$('no').onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal()};
+function medForm(m){
+ const n=m?tot(m):1;
+ $('frm').innerHTML=`<h2 id="dh">${m?'Eintrag ändern':'Neuer Eintrag'}</h2>
+<label>Name<input id="f-n" maxlength="120" autocomplete="off" value="${esc(m?m.name:'')}"></label>
+<label>Was ist das?<select id="f-k"><option value="m">Medikament</option><option value="n"${m&&m.kind==='n'?' selected':''}>Nahrungsergänzungsmittel</option><option value="f"${m&&m.kind==='f'?' selected':''}>Futter</option></select></label>
+<label>Wie oft?<select id="f-c">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i}"${i===n?' selected':''}>${i}× täglich</option>`).join('')}<option value="0"${n===0?' selected':''}>nicht täglich (z. B. 1× im Monat)</option></select></label>
+<label class="c" id="f-hl"><input type="checkbox" id="f-h"${m&&m.free?'':' checked'}>Alle 12 Stunden geben</label>
+<label class="c" id="f-sl"><input type="checkbox" id="f-s"${m&&m.snack?' checked':''}><span>Mit etwas Futter geben<small>Nüchterne Mittel halten danach automatisch 2 Stunden Abstand.</small></span></label>${m&&fasting(m.id).length?`<small class="pw" id="f-sw">${CLASH}</small>`:''}
+<div id="f-fo"><div role="group" aria-label="Form"><p class="q">In welcher Form?</p><div class="chs" id="f-fc"></div><label>Nichts dabei? Selbst eintragen<input id="f-fx" maxlength="40" autocomplete="off"></label></div>
+<div role="group" aria-label="Menge oder Stärke"><p class="q" id="f-uq"></p><input id="f-st" maxlength="20" inputmode="decimal" autocomplete="off" aria-labelledby="f-uq" placeholder="z. B. 20"><div class="chs" id="f-uc"></div><label>Andere Einheit selbst eintragen<input id="f-ux" maxlength="20" autocomplete="off"></label></div></div>
+<div id="f-a" class="two"></div><p class="pre" id="f-ap" hidden></p>
+<label>Notiz<input id="f-o" maxlength="200" autocomplete="off" value="${esc(m?m.note:'')}"></label>
+<label class="c"><input type="checkbox" id="f-e"${m&&m.eff?' checked':''}><span>Wirkdauer eintragen<small>Freiwillig. Zeigt in der Zeitleiste, wann das Mittel wirkt.</small></span></label>
+<div id="f-w"><small>Alle vier Angaben in <b>Stunden nach der Gabe</b>. Halbe Stunden mit Komma: 0,5 = 30 Minuten.</small><div class="two">${['Wirkt ab (Std.)','Wirkt voll bis (Std.)','Lässt leicht nach bis (Std.)','Zu Ende nach (Std.)'].map((l,i)=>`<label>${l}<input id="f-w${i}" inputmode="decimal" placeholder="z. B. ${['0,5','5','6','8'][i]}" value="${m&&m.eff?dec(m.eff[i]):''}"></label>`).join('')}</div><p class="pre" id="f-p" hidden></p></div>${foot}`;
+ const amt=m?allD(m).map(d=>d.a):[];let fo=m&&m.form||'',un=m&&m.unit||'';$('f-st').value=m&&m.str||'';if(fo&&!Object.hasOwn(FORMS,fo))$('f-fx').value=fo;if(un&&!UNITS.includes(un))$('f-ux').value=un;
+ const cur=()=>({form:fo.trim(),str:$('f-st').value.trim(),unit:un.trim()});
+ const lab=()=>{const c=+$('f-c').value,x=cur(),k=Object.hasOwn(FORMS,x.form);for(let i=0;i<c;i++){const l=$('f-l'+i);if(l)l.textContent=(x.form?(FORMS[x.form]?`Wie viele ${FORMS[x.form]}?`:'Wie viel?'):'Menge')+(c>1?` ${i+1}. Gabe`:'');const q=$('f-a'+i);if(q)q.placeholder=x.form?'z. B. 1':'z. B. 1 Tablette'}
+  $('f-uq').textContent=k&&FORMS[x.form]?`Menge oder Stärke je ${x.form}`:'Menge oder Stärke';
+  const t=x.form||x.str?[...new Set(Array.from({length:Math.max(c,1)},(_,i)=>amtSay(x,c?(amt[i]||'').trim():'')))].filter(Boolean).join(' · '):'';$('f-ap').hidden=!t||$('f-k').value==='f';$('f-ap').textContent='So steht es im Plan: '+t};
+ const chq=()=>{const foc=document.activeElement&&document.activeElement.dataset.fq,h=(L,v,k)=>L.map(x=>`<button type="button" class="ch" data-fq="${k}|${x}" aria-pressed="${x===v}">${x}</button>`).join('');$('f-fc').innerHTML=h(Object.keys(FORMS),fo,'f');$('f-uc').innerHTML=h(UNITS,un,'u');if(foc){const q=document.querySelector(`[data-fq="${foc}"]`);if(q)q.focus({preventScroll:true})}lab()};
+ $('f-fo').onclick=e=>{const b=e.target.closest('[data-fq]');if(!b)return;b.focus({preventScroll:true});const [k,x]=b.dataset.fq.split('|');if(k==='f'){fo=fo===x?'':x;$('f-fx').value=''}else{un=un===x?'':x;$('f-ux').value=''}$('err').textContent='';chq()};
+ $('f-fo').oninput=e=>{if(e.target.id==='f-fx')fo=e.target.value;if(e.target.id==='f-ux')un=e.target.value;$('err').textContent='';chq()};
+ const upd=()=>{const c=+$('f-c').value;$('f-hl').hidden=c!==2||$('f-k').value==='f';$('f-sl').hidden=$('f-k').value==='f';if($('f-sw'))$('f-sw').hidden=$('f-sl').hidden||!$('f-s').checked;$('f-a').innerHTML=Array.from({length:c},(_,i)=>`<label><span id="f-l${i}"></span><input id="f-a${i}" maxlength="60" autocomplete="off" placeholder="z. B. 1 Tablette" value="${esc(amt[i]||'')}"></label>`).join('');$('f-fo').hidden=$('f-k').value==='f';chq()};
+ $('f-a').oninput=e=>{amt[+e.target.id.slice(3)]=e.target.value;lab()};
+ $('f-c').onchange=$('f-k').onchange=$('f-s').onchange=upd;upd();const pv=()=>{const e=[0,1,2,3].map(i=>rd('f-w'+i)),g=e.every(x=>x>=0&&x<=72);$('f-p').hidden=!g;if(g)$('f-p').textContent=`Beispiel: Gabe um 08:00, wirkt ab ${hm(480+e[0]*60)}, voll bis ${hm(480+e[1]*60)}, lässt leicht nach bis ${hm(480+e[2]*60)}, zu Ende um ${hm(480+e[3]*60)}${e[3]>=16?' (am Folgetag)':''}.`};$('f-w').oninput=pv;pv();
+ const ef=()=>$('f-w').hidden=!$('f-e').checked;$('f-e').onchange=ef;ef();
+ submit=()=>{
+  const name=$('f-n').value.trim(),c=+$('f-c').value;if(!name)return 'Bitte einen Namen eintragen.';
+  let eff=null;if($('f-e').checked){eff=[0,1,2,3].map(i=>rd('f-w'+i));if(eff.some(x=>!(x>=0&&x<=72)))return 'Bitte alle vier Angaben zur Wirkdauer mit Zahlen von 0 bis 72 ausfüllen.';if(!(eff[0]<eff[1]&&eff[1]<=eff[2]&&eff[2]<=eff[3]))return 'Die Stunden der Wirkdauer müssen von oben nach unten größer werden.'}
+  const x=$('f-k').value==='f'?{form:'',str:'',unit:''}:cur();if(x.str&&!x.unit)return 'Bitte bei der Menge eine Einheit antippen, zum Beispiel mg.';if(x.unit&&!x.str)return `Bitte vor „${x.unit}“ eine Zahl eintragen oder die Einheit wieder abwählen.`;
+  const sig=q=>JSON.stringify([q.kind,q.doses.length,tot(q),q.eff,!!q.free,!!q.snack]),s0=m&&sig(m);
+  const w=sorted(timesOf());mark();const neu=!m;if(neu){m={id:uid(),on:true,doses:[]};S.meds.push(m)}
+  const ds=allD(m);while(ds.length>c){let i=ds.map(d=>!!d.off).lastIndexOf(true);if(i<0)i=ds.map(d=>!!d.pin).lastIndexOf(false);ds.splice(i<0?ds.length-1:i,1)}
+  for(let i=ds.length;i<c;i++)ds.push({t:mod(480+Math.round(i*DAY/c/15)*15),pin:false});
+  ds.sort((a,b)=>ord(a.t)-ord(b.t)).forEach((d,i)=>d.a=(amt[i]||'').trim());setD(m,ds);
+  Object.assign(m,{name,kind:$('f-k').value,note:$('f-o').value.trim(),eff,free:!$('f-h').checked});if($('f-s').checked&&m.kind!=='f')m.snack=true;else delete m.snack;for(const k in x)if(x[k])m[k]=x[k];else delete m[k];
+  if(!neu&&sig(m)===s0){build();if(!busy)save2();return void tell(`${name} ist geändert.`)}
+  const id=m.id;build();compute(w,`${name} ist ${neu?'hinzugefügt':'geändert'}.`,neu&&c?['Bedingung dazu eintragen',()=>condForm(null,id)]:null)};
+ show();if(!m)$('f-n').focus();
+}
+/* Auswahl für die Zeile „Wirkung“. Fehlt eine Wirkdauer, wird sie gleich mit abgefragt. Verschiebt keine Gaben, außer eine Bedingung hängt daran */
+function showForm(){
+ const a=live().filter(m=>m.kind!=='f'||m.eff),pick=new Set(coverIds()),val={};
+ $('frm').innerHTML=`<h2 id="dh">Welche Mittel zählen für die Zeile „Wirkung“?</h2><p class="q">Mehrere möglich</p><div class="chs" id="s-c"></div><div id="s-w"></div><div class="ft">${foot}</div>`;
+ const box=(id,k,q)=>{const v=u=>esc(val[id+k+u]||'');return `<div role="group" aria-label="${esc(q)}"><p class="q">${esc(q)}</p><div class="hmin"><label><input inputmode="decimal" data-s="${id+k}h" placeholder="0" value="${v('h')}">Stunden</label><label><input inputmode="numeric" data-s="${id+k}m" placeholder="0" value="${v('m')}">Minuten</label></div></div>`};
+ const dr=()=>{const f=document.activeElement&&document.activeElement.dataset.sw;$('s-c').innerHTML=a.map(m=>`<button type="button" class="ch" data-sw="${m.id}" aria-pressed="${pick.has(m.id)}">${esc(m.name)}</button>`).join('');
+  $('s-w').innerHTML=a.filter(m=>pick.has(m.id)&&!m.eff).map(m=>box(m.id,'.1',`Wie lange wirkt ${m.name}, ab der Gabe gerechnet?`)+box(m.id,'.0',`Wann nach der Gabe fängt ${m.name} an zu wirken?`)+'<small>Leer heißt: sofort. Die Wirkdauer wird bei dem Mittel gespeichert.</small>').join('');
+  if(f)$('s-c').querySelector(`[data-sw="${f}"]`).focus({preventScroll:true})};
+ $('s-c').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;b.focus({preventScroll:true});const k=b.dataset.sw;pick.has(k)?pick.delete(k):pick.add(k);$('err').textContent='';dr()};
+ $('s-w').oninput=e=>{val[e.target.dataset.s]=e.target.value;$('err').textContent=''};dr();
+ const mins=k=>{const z=u=>{const q=(val[k+u]||'').trim().replace(',','.');return q===''?0:+q};return Math.round(z('h')*60+z('m'))};
+ submit=()=>{const neu=[];for(const m of a)if(pick.has(m.id)&&!m.eff){const x=mins(m.id+'.0'),y=mins(m.id+'.1');if(y===0)return `Bitte eintragen, wie lange ${m.name} wirkt.`;if(!(y>0&&y<=4320&&x>=0))return `Bitte bei ${m.name} eine Wirkdauer bis höchstens 72 Stunden eintragen.`;if(x>=y)return `${m.name} muss anfangen zu wirken, bevor die Wirkung zu Ende ist.`;neu.push([m,[x/60,y/60,y/60,y/60]])}
+  mark();for(const [m,e] of neu)m.eff=e;S.show=S.meds.filter(m=>a.includes(m)?pick.has(m.id):(S.show||[]).includes(m.id)).map(m=>m.id);build();const t='Auswahl für die Zeile „Wirkung“ gespeichert.';
+  if(S.aim||neu.some(([m])=>S.conds.some(c=>c.type==='cover'&&c.xs.includes(m.id))))compute(null,t);else{if(!busy)save2();tell(t)}};
+ show();$('dlg').scrollTop=0}
+/* Bedingung zusammentippen: wenige Fragen, daraus entsteht eine der Arten von oben */
+const REL=['pre','post','before','empty','apart','together'],GAB=['gap','even'],MORE=['cover','bundle'];
+const TOPIC={rel:['Abstand zu Futter oder Mittel','vorher oder nachher'],uhr:['Uhrzeit oder Tageszeit','morgens, nicht vor 8 Uhr'],gab:['Abstand zwischen den Gaben','gleichmäßig, mindestens 6 Stunden'],mehr:['Mehr','Wirkung rund um die Uhr, wenige Uhrzeiten']};
+const cnt=id=>{const m=med(id);return m?m.doses.length:0};
+let chk=0;
+function condForm(c,forId,type){
+ if(!S.meds.length)return tell('Bitte zuerst ein Mittel hinzufügen.');
+ const foods=S.meds.filter(m=>m.kind==='f'&&m.doses.length),x0=c?c.x:forId,t0=c?c.type:type;
+ const f={x:x0||'',xm:x0?[x0]:[],pickX:!x0,topic:!t0||REL.includes(t0)?'rel':GAB.includes(t0)?'gab':MORE.includes(t0)?'mehr':'uhr',ys:c&&c.y?[c.y]:[],rel:'',how:'min',a:null,b:null,sub:t0&&!REL.includes(t0)?t0:'',t1:480,t2:1200,ds:[],xs:x0&&x0!=='*'&&med(x0).kind!=='f'?[x0]:[],lv:3,tol:30,gap:null,all:!!(c&&(c.all||c.type==='before'&&cnt(c.x)<=cnt(c.y))),must:c?c.must:true,hard:!!(c&&c.hard),own:{}};
+ let vd=null,vKey='',pend=false,vT=0;
+ if(c){f.xs=c.xs||f.xs;f.ds=c.ds||[];
+  if(f.topic==='rel'){f.rel={pre:'vor',before:'vor',post:'nach',empty:'abst',apart:'abst',together:'zus'}[t0];f.a=c.a??null;f.b=c.b??null;f.how=t0==='before'||f.rel!=='abst'&&c.b===c.a?'gen':'min';if(f.rel!=='abst'){if(f.how==='gen')f.b=null;else if(!f.a&&f.b)f.a=null}}
+  if(f.topic==='uhr'&&t0!=='tod'){f.t1=c.a;f.t2=c.b??f.t2}
+  if(t0==='even')f.tol=c.a;if(t0==='gap')f.gap=c.a;if(t0==='cover')f.lv=c.a}
+ $('frm').innerHTML=`<h2 id="dh"></h2><div id="g-f"></div><div class="ft"><p class="pre" id="g-p" role="status" hidden></p>${foot}</div>`;
+ const chip=(k,v,l,s)=>{const on=Array.isArray(f[k])?f[k].includes(v):f[k]===v;return `<button type="button" class="ch" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`};
+ const row=(q,h,cl='')=>`<div role="group" aria-label="${esc(q)}"><p class="q">${esc(q)}</p><div class="chs ${cl}">${h}</div></div>`;
+ const time=(k,q)=>`<label>${q}<input type="time" data-t="${k}" value="${hm(f[k])}"></label>`;
+ const long=(k,q)=>{const v=f[k],e=f.own[k]=f.own[k]||(typeof v==='number'?{h:v>=60?String(Math.floor(v/60)):'',m:v%60||!v?String(v%60):''}:{h:'',m:''});
+  return `<div role="group" aria-label="${esc(q)}"><p class="q">${esc(q)}</p><div class="hmin"><label><input inputmode="decimal" data-n="${k}|h" placeholder="0" value="${esc(e.h)}">Stunden</label><label><input inputmode="numeric" data-n="${k}|m" placeholder="0" value="${esc(e.m)}">Minuten</label></div></div>`};
+ /* Ohne Auswahl zählt nur: Wird x gegeben, dann vor bzw. nach y */
+ const each=()=>{const ws=f.rel==='vor'?'vor':'nach';if(!f.xm.length||!f.ys.length||f.xm.every(x=>f.ys.every(y=>cnt(y)<2)))return '';const A=list(f.xm.map(nm)),B=list(f.ys.map(nm));
+  return row(`Muss es ${ws} jeder Gabe von ${B} sein?`,`<button type="button" class="ch" data-k="all" data-v="" aria-pressed="${!f.all}">nein<small>nur wenn ${esc(A)} gegeben wird</small></button><button type="button" class="ch" data-k="all" data-v="1" aria-pressed="${f.all}">ja, ${ws} jeder</button>`)};
+ const X=()=>f.x==='*'?'alles':nm(f.x);
+ const draw2=()=>{
+  const needX=f.topic!=='mehr';let h='';
+  $('dh').textContent=f.x&&needX?`Bedingung für ${f.xm.length>1?list(f.xm.map(nm)):X()}`:c?'Bedingung ändern':'Neue Bedingung';
+  if(f.pickX&&needX)h+=row('Für welches Mittel?'+(c?'':' Mehrere möglich'),(f.x==='*'||c&&c.x==='*'?chip('x','*','Alles'):'')+S.meds.filter(m=>m.doses.length||m.id===f.x).map(m=>chip(c?'x':'xm',m.id,m.name)).join(''));
+   if(c&&!f.pickX&&needX)h+='<div class="bk"><button type="button" data-px="1">Anderes Mittel</button></div>';
+   if(f.topic==='rel'){const v=f.rel==='nach'?'nachher':'vorher';
+    const on=(v,l,p,t)=>`<button type="button" class="ch" data-k="rel" data-v="${v}" aria-pressed="${p}">${l}${t?`<small>${t}</small>`:''}</button>`,both=f.rel==='abst';
+    h+=row('Wann geben? Auch beides möglich',on('vor','vorher',f.rel==='vor'||both)+on('nach','nachher',f.rel==='nach'||both)+on('nue','nüchtern',both&&f.ys.some(k=>med(k).kind==='f'),'Abstand zum Futter')+on('zus','gleichzeitig',f.rel==='zus'),'duo');
+    if(f.rel!=='zus')h+=f.rel==='abst'?long('a','Wie lange vorher?')+long('b','Wie lange nachher?'):f.how==='gen'?long('a',`Wie lange ${v}?`):long('a','Mindestens wie lange'+(f.rel?` ${v}?`:'?'))+long('b','Höchstens wie lange'+(f.rel?` ${v}?`:'?'))+'<small>Eins von beiden reicht.</small>';
+    const ys=S.meds.filter(m=>!f.xm.includes(m.id)&&(m.doses.length||f.ys.includes(m.id))).sort((a,b)=>(b.kind==='f')-(a.kind==='f'));
+    h+=row(({vor:'Wovor?',nach:'Wonach?',zus:'Womit?'}[f.rel]||'Futter oder welches Mittel?')+(ys.length>1?' Mehrere möglich':''),ys.map(m=>chip('ys',m.id,m.name)).join('')||'<small>Trag zuerst das Futter oder ein weiteres Mittel ein.</small>');
+    if(!foods.length&&ys.length)h+='<small>Das Futter fehlt noch. Trag es wie ein Mittel ein, dann erscheint es hier.</small>';
+    if(f.rel==='vor'||f.rel==='nach')h+=row('Wie genau?',chip('how','min','mindestens / höchstens')+chip('how','gen','genau so lange'))+each()
+   }
+   if(f.topic==='uhr'){
+    h+=row('Was soll gelten?',chip('sub','tod','Tageszeit')+chip('sub','fix','um … Uhr')+chip('sub','nb','nicht vor …')+chip('sub','na','nicht nach …')+chip('sub','window','nur zwischen …')+chip('sub','quiet','nicht zwischen …'));
+    if(f.sub==='tod')h+=row(f.xm.some(x=>cnt(x)>1)?'Welche Tageszeiten?':'Welche Tageszeit?',Object.keys(TOD).map(k=>chip('ds',k,TOD[k][0].replace(/^am (\S+)n /,'$1r '),span(k)+(asleep(k)?' · Schlafenszeit':''))).join(''));
+    if(f.sub==='fix')h+=time('t1','Uhrzeit');if(f.sub==='nb')h+=time('t1','Nicht vor')+'<small>Nach Mitternacht zählt als davor.</small>';if(f.sub==='na')h+=time('t1','Nicht nach')+'<small>Gilt bis 5 Uhr früh.</small>';
+    if(f.sub==='window'||f.sub==='quiet')h+=`<div class="two">${time('t1','Von')}${time('t2','Bis')}</div>`}
+   if(f.topic==='gab'){h+=row('Was soll gelten?',chip('sub','even','gleichmäßig verteilt')+chip('sub','gap','Mindestabstand'));
+    if(f.sub==='gap')h+=long('gap','Wie lange mindestens?');if(f.sub==='even')h+=f.hard?'<small>Zwingend: ohne jede Abweichung.</small>':long('tol','Wie viel darf es abweichen?')}
+   if(f.topic==='mehr'){h+=row('Was soll gelten?',chip('sub','cover','Es wirkt immer ein Mittel','zum Beispiel rund um die Uhr ein Schmerzmittel')+chip('sub','bundle','Wenige verschiedene Uhrzeiten','Gaben werden zusammengelegt'),'big');
+    if(f.sub==='cover'){const e=S.meds.filter(m=>m.doses.length&&(m.kind!=='f'||m.eff)||f.xs.includes(m.id));h+=e.length?row('Welche Mittel zählen dazu? Mehrere möglich',e.map(m=>chip('xs',m.id,m.name)).join(''))+f.xs.filter(k=>med(k)&&!med(k).eff).map(k=>long('w1:'+k,`Wie lange wirkt ${nm(k)}, ab der Gabe gerechnet?`)+long('w0:'+k,`Wann nach der Gabe fängt ${nm(k)} an zu wirken?`)+'<small>Leer heißt: sofort. Die Wirkdauer wird bei dem Mittel gespeichert.</small>').join('')+row('Wie stark?',chip('lv',3,'volle Wirkung')+chip('lv',2,'darf leicht nachlassen')):'<small>Trag zuerst ein Mittel ein.</small>'}}
+   if((f.sub||f.rel)&&f.sub!=='bundle')h+='<div id="g-lv"></div>';
+   h+=row('Oder etwas anderes festlegen',Object.keys(TOPIC).filter(k=>k!==f.topic&&(k!=='gab'||!f.x||f.xm.some(x=>cnt(x)>1))).map(k=>chip('topic',k,...TOPIC[k])).join(''),'big alt');
+  $('g-f').innerHTML=h;look()};
+ /* Beim Ändern behält eine der gewählten Verbindungen ihren Platz, weitere kommen dazu */
+ const keep=()=>c&&f.ys.includes(c.y)?c.y:f.ys[0];
+ const one=(y,x)=>{
+  const r={id:c&&(!y||y===keep())?c.id:uid(),must:f.must!==false,...(f.hard?{hard:true}:{})};
+  if(f.topic!=='mehr'){if(!x)return 'Bitte ein Mittel antippen.';r.x=x}
+  const bad=v=>!(typeof v==='number'&&v>=0&&v<=DAY),need='Bitte Stunden oder Minuten eintragen (zusammen höchstens 24 Stunden).';
+  if(f.topic==='rel'){
+   if(!f.rel)return 'Bitte „vorher“ oder „nachher“ antippen.';if(!y)return 'Bitte das Futter oder ein Mittel antippen.';
+   r.y=y;if(f.rel==='zus')return {...r,type:'together'};
+   if(f.rel==='abst'){const {a,b}=f;if(a===null||b===null)return 'Bitte bei „vorher“ und bei „nachher“ eine Zeit eintragen. Soll nur eins gelten, tippe das andere oben noch einmal an.';if(bad(a)||bad(b)||!a&&!b)return need;return {...r,type:med(y).kind==='f'?'empty':'apart',a,b}}
+   const gen=f.how==='gen'||f.a!==null&&f.a===f.b,max=!gen&&f.b!==null;
+   if(f.a===null&&!max)return f.how==='gen'?need:'Bitte bei „mindestens“ oder bei „höchstens“ eine Zeit eintragen.';
+   if(f.a!==null&&bad(f.a)||max&&bad(f.b))return need;r.a=f.a||0;
+   if(max){if(!f.b||f.b<r.a)return '„Höchstens“ muss mehr sein als „mindestens“.';r.b=f.b}
+   else if(!r.a)return 'Der Abstand muss größer als 0 sein. Sonst wähle „gleichzeitig“.';
+   if(gen){if(f.rel==='vor'&&cnt(x)>cnt(y))return {...r,type:'before'};r.b=r.a}
+   if(r.b!==undefined&&cnt(x)>cnt(y))r.free=true;else if(f.all&&cnt(y)>1)r.all=true;
+   return {...r,type:f.rel==='vor'?'pre':'post'}}
+  if(!f.sub)return 'Bitte antippen, was gelten soll.';r.type=f.sub;
+  if(f.sub==='tod'){if(!f.ds.length)return 'Bitte mindestens eine Tageszeit antippen.';r.ds=Object.keys(TOD).filter(k=>f.ds.includes(k))}
+  else if(f.topic==='uhr'){if(!(f.t1>=0))return 'Bitte eine Uhrzeit eintragen.';r.a=f.t1;if(f.sub==='window'||f.sub==='quiet'){if(!(f.t2>=0))return 'Bitte eine Uhrzeit eintragen.';if(f.t1===f.t2)return 'Anfang und Ende dürfen nicht gleich sein.';r.b=f.t2}}
+  if(f.sub==='gap'){if(bad(f.gap)||!f.gap)return need;r.a=f.gap}
+  if(f.sub==='even'){if(f.hard)r.a=0;else{if(bad(f.tol))return need;r.a=f.tol}}
+  if(f.sub==='cover'){r.xs=f.xs.filter(med);if(!r.xs.length)return 'Bitte mindestens ein Mittel antippen.';for(const k of r.xs)if(!med(k).eff){const e=newEff(k);if(typeof e==='string')return e}r.a=f.lv}
+  if(f.sub==='bundle'){r.must=false;delete r.hard;if((!c||c.type!=='bundle')&&S.conds.some(q=>q.type==='bundle'))return 'Diese Bedingung gibt es schon.'}
+  return r};
+ /* Fehlt die Wirkdauer noch, wird sie hier gleich mit abgefragt: volle Wirkung vom Beginn bis zum Ende */
+ const newEff=k=>{const a=f['w0:'+k]??0,b=f['w1:'+k]??null;if(b===null)return `Bitte eintragen, wie lange ${nm(k)} wirkt.`;if(!(a>=0)||!(b>0)||b>4320)return `Bitte bei ${nm(k)} eine Wirkdauer bis höchstens 72 Stunden eintragen.`;if(a>=b)return `${nm(k)} muss anfangen zu wirken, bevor die Wirkung zu Ende ist.`;return [a/60,b/60,b/60,b/60]};
+ const effs=()=>f.sub==='cover'?f.xs.filter(k=>med(k)&&!med(k).eff).map(k=>[k,newEff(k)]).filter(q=>typeof q[1]!=='string'):[];
+ const oldEff=()=>{for(const m of S.meds)E[m.id]=m.eff};
+ const read=()=>{const L=(f.topic!=='mehr'&&f.xm.length?f.xm:['']).flatMap(x=>(f.topic==='rel'&&f.ys.length?f.ys:['']).map(y=>one(y,x)));return L.find(r=>typeof r==='string')||L};
+ /* „zwingend“ ist nur wählbar, wenn eine Lösung mit allen anderen zwingenden Bedingungen gefunden wurde */
+ const level=()=>{const b=$('g-lv');if(!b)return;const im=f.hard?'zw':f.must?'mu':'wu',foc=document.activeElement&&document.activeElement.dataset.k==='imp'?document.activeElement.dataset.v:'',ch=(v,l,t)=>`<button type="button" class="ch" data-k="imp" data-v="${v}" aria-pressed="${im===v}"${v==='zw'&&!f.hard&&!(vd&&vd.ok)?' disabled':''}>${l}${t?`<small>${t}</small>`:''}</button>`;
+  const w=vd&&vd.with;
+  b.innerHTML=row('Wie wichtig?',ch('zw','zwingend','Geht vor allem anderen. Keine Minute Abweichung.'+(vd&&vd.busy?' (wird geprüft …)':vd?'':' (erst alles ausfüllen)'))+ch('mu','muss sein','Wird eingehalten. Nur wenn sich Bedingungen widersprechen, kann es verletzt sein. Dann warnt der Plan.')+ch('wu','wäre schön','Wird erfüllt, wenn es passt. Alles andere geht vor.'),'big')
+   +(w?`<small class="pw" role="status">„Zwingend“ geht hier nicht. ${w.length?(w.length>1&&vd.all?'Zusammen mit diesen zwingenden Bedingungen gibt es keine Lösung: ':'Das widerspricht: ')+w.map(c=>esc(say(c))).join('; ')+'.':'Diese Angabe lässt sich mit der Zahl der Gaben nicht einhalten.'}</small>`:vd&&vd.open?'<small class="pw" role="status">Ich konnte noch nicht klären, ob das zu den anderen zwingenden Bedingungen passt. Ein Widerspruch ist damit nicht gesagt.</small><button type="button" data-k="more">Länger prüfen</button>':'');
+  if(foc){const q=b.querySelector(`[data-v=${foc}]`);if(q&&!q.disabled)q.focus({preventScroll:true})}};
+ const check=(ms=2500)=>{const L=read();if(typeof L==='string')return;const my=++chk,strip=L.map(r=>({...r,must:true,hard:true})),rest=S.conds.filter(q=>q!==c);vd={busy:true};level();const it=fits([...rest,...strip],rest,ms);
+  const go=()=>{if(my!==chk||!$('dlg').open)return;const e=Date.now()+25;let r;do r=it.next();while(!r.done&&Date.now()<e);if(!r.done)return setTimeout(go);
+   vd=r.value;if(vd.ok){level();if(pend){pend=false;$('frm').onsubmit({preventDefault(){}})}return}
+   if(f.hard){f.hard=false;f.must=true;if(f.sub==='even')draw2();$('err').textContent=pend||c?'„Zwingend“ ist hier nicht möglich. Die Auswahl steht jetzt auf „muss sein“.':''}pend=false;look()};setTimeout(go)};
+ const verdict=L=>{oldEff();for(const [k,e] of effs())E[k]=e;const key=typeof L==='string'||f.sub==='bundle'?'':JSON.stringify([effs(),L.map(({id,must,hard,...q})=>q.type==='even'?{...q,a:0}:q)]);if(key!==vKey){vKey=key;chk++;pend=false;clearTimeout(vT);vd=key?{busy:true}:null;if(key)vT=setTimeout(check,250)}level()};
+ const look=()=>{const L=read(),g=typeof L==='object';verdict(L);$('g-p').hidden=!g;if(!g)return;const N=[],by={};
+  for(const r of L){let n='';(by[r.type+r.x+r.all+r.free]=by[r.type+r.x+r.all+r.free]||[]).push(r);if(r.y){const i=cnt(r.x),j=cnt(r.y),A=nm(r.x),B=nm(r.y);
+   if(few(r))n=`Geht nicht auf: ${A} gibt es ${i}×, ${B} ${j}× täglich. Wähle „nein“, dann kommt ${A} ${r.type==='post'?'nach':'vor'} ${i} von ${j} Gaben.`;
+   else if((r.type==='before'||r.free)&&i>j)n=`${A} gibt es ${i}×, ${B} nur ${j}× täglich. ${i-j===1?'Eine Gabe':'Der Rest'} von ${A} ist deshalb frei.`;
+   else if(['pre','post'].includes(r.type)&&r.b!==undefined&&i<j)n=`${A} gibt es ${i}×, ${B} ${j}× täglich. ${A} kommt also ${r.type==='post'?'nach':'vor'} ${i} von ${j} Gaben.`;
+   else if(r.type==='together'&&i>j)n=`Geht nicht auf: ${A} gibt es ${i}×, ${B} nur ${j}× täglich.`}
+   if(r.type==='empty'&&med(r.x).snack)n=CLASH;
+   if(n&&!N.includes(n))N.push(n)}
+  $('g-p').innerHTML=Object.values(by).map(l=>esc(say(l.length>1?{...l[0],yn:list(l.map(r=>nm(r.y)))}:l[0]))).join('<br>')+N.map(n=>`<small class="pw">${esc(n)}</small>`).join('')};
+ /* vorher und nachher lassen sich einzeln an- und abwählen; die eingetragenen Zeiten bleiben bei ihrer Richtung */
+ const setRel=v=>{const o=f.rel,mv=(p,q)=>{f[q]=f[p];f.own[q]=f.own[p];f[p]=null;delete f.own[p]},rm=k=>{f[k]=null;delete f.own[k]};
+  if(v==='zus'){if(o==='abst'){rm('a');rm('b')}f.rel=o==='zus'?'':'zus';return}
+  if(v==='nue'){const food=f.ys.some(k=>med(k).kind==='f');if(o==='abst'&&food){rm('a');rm('b');f.rel='';return}if(o==='nach')mv('a','b');else if(o!=='abst')rm('b');for(const [k,d] of [['a',60],['b',180]])if(f[k]===null){delete f.own[k];f[k]=d}f.rel='abst';if(!food&&foods.length===1&&!f.xm.includes(foods[0].id))f.ys.push(foods[0].id);return}
+  if(o==='abst'){if(v==='vor')mv('b','a');else rm('b');f.rel=v==='vor'?'nach':'vor';f.how='min'}
+  else if(o===v)f.rel='';
+  else if(o==='vor'||o==='nach'){if(o==='nach')mv('a','b');else rm('b');f.rel='abst'}
+  else f.rel=v};
+ $('g-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let key;$('err').textContent='';
+  if(d.px){f.pickX=true}
+  else{const k=d.k,v=k==='lv'?+d.v:k==='all'?!!d.v:d.v;if(k==='more')return check(30000);key=`[data-k="${k}"][data-v="${window.CSS.escape(d.v)}"]`;
+   if(k==='imp'){f.hard=v==='zw';f.must=v!=='wu';if(f.sub!=='even')return look();draw2();const q=$('g-lv').querySelector(`[data-v=${v}]`);if(q)q.focus({preventScroll:true});return}
+   if(k==='rel')setRel(v);else if(Array.isArray(f[k]))f[k]=f[k].includes(v)?f[k].filter(q=>q!==v):[...f[k],v];else f[k]=v;
+   if(k==='topic'){f.sub=f.rel='';if(!c||c.type==='bundle')f.must=true;if(!c)f.hard=false}
+   if(k==='x')f.xm=[v];if(k==='xm')f.x=f.xm[0]||'';if(k==='x'||k==='xm')f.ys=f.ys.filter(q=>!f.xm.includes(q));
+   if(k==='sub'){if(v==='cover'&&!c)f.must=false;else if(!c)f.must=true;if(!c)f.hard=false;if(v==='na'&&!c)f.t1=1200;else if(v==='window'&&!c){f.t1=420;f.t2=1320}else if(v==='quiet'&&!c){f.t1=720;f.t2=840}else if(!c)f.t1=480}}
+  draw2();const n=key&&$('g-f').querySelector(key)||$('g-f').querySelector('.ch');if(n)n.focus({preventScroll:true});if(d.k==='topic')$('dlg').scrollTop=0};
+ $('g-f').oninput=e=>{const d=e.target.dataset;$('err').textContent='';if(d.n){const [k,u]=d.n.split('|'),o=f.own[k];o[u]=e.target.value;const z=q=>{q=q.trim().replace(',','.');return q===''?0:+q};f[k]=o.h.trim()||o.m.trim()?Math.round(z(o.h)*60+z(o.m)):null}if(d.t)f[d.t]=pm(e.target.value);look()};
+ draw2();
+ submit=()=>{const L=read();if(typeof L==='string')return L;
+  if(f.hard&&!(vd&&vd.ok)){pend=true;return 'Ich prüfe noch, ob das mit den anderen zwingenden Bedingungen zusammenpasst …'}
+  const key=r=>[r.type,r.x,r.y,r.a,r.b,r.must,!!r.hard,!!r.all,!!r.free].join('|'),add=L.filter(r=>!(c&&r.id===c.id)&&!(r.y&&S.conds.some(q=>q!==c&&key(q)===key(r))));
+  mark();for(const [k,e] of effs())med(k).eff=e;if(c)S.conds=S.conds.map(q=>q===c?L.find(r=>r.id===c.id):q);S.conds.push(...add);build();
+  compute(null,c?'Bedingung geändert.':add.length>1?`${add.length} Bedingungen hinzugefügt.`:add.length?'Bedingung hinzugefügt.':'Das war schon eingetragen.')};
+ $('dlg').addEventListener('close',oldEff,{once:true});show();$('dlg').scrollTop=0;
+}
+
+/* Sichern */
+$('pname').onchange=e=>{const v=e.target.value.trim();if(v===S.name)return;mark();S.name=v;$('pname').blur();build();commit();who()};
+const download=async p=>{const n=p&&p.name?p.name.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50):'';
+ const filename=!p?'Medikamentenplan-leer.html':/^medikamentenplan/i.test(n)?n+'.html':'Medikamentenplan'+(n?'-'+n:'')+'.html',data=fileText(p);
+ if(dl){try{await dl.save({filename,data})}catch(e){tell('Die Datei wurde nicht gespeichert.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('save').onclick=()=>download(S);$('saveb').onclick=()=>download(null);
+$('load').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let s=null;try{const doc=new DOMParser().parseFromString(await f.text(),'text/html');s=clean(JSON.parse(doc.getElementById('start').textContent))}catch(x){}
+ if(!s)return tell('In dieser Datei habe ich keinen gespeicherten Plan gefunden.');if(s.ex)s={...s,ex:undefined,pid:uid()};
+ const old=s.pid===S.pid?S:P[s.pid];let copy=false;if(old&&old.at>s.at){copy=true;s.pid=uid();s.name=(s.name||'Plan').slice(0,66)+' (aus Datei)'}
+ open(s);commit();build();tell(copy?`Hier gibt es schon einen neueren Stand. Die Datei ist deshalb als eigener Plan „${label(s)}“ geladen.`:`„${label(s)}“ ist geladen.`)};
+$('copy').onclick=async()=>{const ev={};for(const m of live())m.doses.forEach((d,i)=>{const a=amtOf(m,i);(ev[d.t]=ev[d.t]||[]).push(m.name+(a?` (${a})`:'')+(m.snack?', mit etwas Futter':''))});
+ const txt=(S.name||'Medikamentenplan')+'\n'+(hardFail?'ACHTUNG: Eine zwingende Bedingung ist verletzt. Diese Zeiten nicht verwenden.\n':failed?'ACHTUNG: Es sind Muss-Bedingungen verletzt.\n':'')+Object.keys(ev).map(Number).sort((a,b)=>ord(a)-ord(b)).map(t=>hm(t)+'  '+ev[t].join(' + ')).join('\n')+S.meds.filter(m=>m.on&&!m.doses.length).map(m=>`\n${m.name}: ${m.note||'nicht täglich'}`).join('');
+ try{await navigator.clipboard.writeText(txt);tell('Der Tagesplan ist kopiert.')}catch(e){tell('Kopieren hat nicht geklappt.')}};
+$('print').onclick=()=>window.print();
+$('empty').onclick=()=>{const b=$('empty');if(b.dataset.s!==S.pid){b.dataset.s=S.pid;b.textContent='Wirklich löschen? Noch einmal tippen';setTimeout(()=>{b.dataset.s='';b.textContent='Diesen Plan löschen'},5000);return}
+ b.dataset.s='';const id=S.pid,n=label(S);delete P[id];try{localStorage.removeItem('mp:'+id);if(id==='main')localStorage.removeItem(KEY)}catch(e){}dirty.add(id);flush();open(newest()||blank());tell(`„${n}“ ist gelöscht.`)};
+$('where').innerHTML=WH.file;$('gw').hidden=inClaude;
+build();
+if(inClaude){
+ $('save').hidden=$('saveb').hidden=true;$('where').textContent='Verbindung zum Speicher wird aufgebaut …';
+ window.claude.use('downloads').then(d=>{dl=d;$('saveb').hidden=!d;build()}).catch(()=>{});
+ /* erst bedienbar, wenn der gespeicherte Stand da ist, damit nichts Neueres überschrieben wird */
+ const app=document.querySelector('main');app.inert=true;$('calc').disabled=true;$('sum').textContent='Dein Plan wird geladen …';
+ const ready=()=>{clearTimeout(slow);if(app.inert){app.inert=false;$('calc').disabled=false;build()}};
+ const slow=setTimeout(()=>{ready();$('where').textContent='Der Speicher in deinem Konto antwortet nicht. Änderungen merkt sich nur dieses Gerät.'},10000);
+ window.claude.use('db').then(async db=>{
+  if(!db)throw 0;const c=db.collection('plan');
+  c.onSnapshot(sn=>{if(sn.metadata&&sn.metadata.fromCache)return;
+   const first=!col,seen=new Set();let upd=false;col=c;if(first)$('where').textContent=WH.db;
+   for(const d of sn.docs){const v=d.data()||{},id=d.id,l=id===S.pid?S:P[id];seen.add(id);
+    if(v.gone){if(l&&!(l.at>v.at)&&l.at){delete P[id];try{localStorage.removeItem('mp:'+id)}catch(e){}if(id===S.pid){open(newest()||blank());upd=true}}continue}
+    let r=null;try{r=clean(JSON.parse(v.json),id);r.pid=id}catch(e){}if(!r)continue;
+    if(!l||r.at>l.at){if(id===S.pid&&drag)continue;P[id]=r;local(r);if(id===S.pid){const u=undo;if(!first)u.push(clone(S));open(r);undo=u;upd=!first}}
+    else if(first&&l.at>r.at){P[id]=l;dirty.add(id)}}
+   if(first){for(const id in P)if(!seen.has(id)&&P[id].at)dirty.add(id);if(!S.at&&!S.meds.length&&newest()){let k=null;try{k=localStorage.getItem('mp-cur')}catch(e){}open(P[k]||newest())}flush()}
+   ready();if(!drag)who();if(upd)tell('Auf einem anderen Gerät wurde etwas geändert. Der Plan ist aktualisiert.');
+  },()=>{ready();$('where').textContent='Der Speicher in deinem Konto ist gerade nicht erreichbar. Änderungen merkt sich nur dieses Gerät.'});
+ }).catch(()=>{ready();$('where').textContent='Änderungen merkt sich nur dieses Gerät.'});
+}
+window.__plan={get S(){return S},set S(v){S=clean(v);build()},get busy(){return busy},get P(){return P},get DIAG(){return DIAG},fileText};
+}
+</script>
+</body>
+</html>
