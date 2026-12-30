@@ -12,11 +12,17 @@ Ein kostenloses Tool, das passende Uhrzeiten für die Medikamente, Nahrungsergä
 
 ## So startest du es
 
+**Direkt im Browser:** [Medikamentenplan öffnen](https://anneruppert.github.io/medi-plan/Medikamentenplan-fuer-Tiere.html)
+
+Das geht am Computer, Tablet und Handy. Du musst nichts installieren.
+
+**Oder als Datei, auch ohne Internet:**
+
 1. Öffne hier die Datei [Medikamentenplan-fuer-Tiere.html](Medikamentenplan-fuer-Tiere.html). Es erscheint zunächst nur der Programmtext.
 2. Klicke rechts oben über dem Programmtext auf das Symbol mit dem Pfeil nach unten („Download raw file“), um die Datei herunterzuladen.
-3. Öffne die heruntergeladene Datei am Computer per Doppelklick im Browser. Du musst nichts installieren und brauchst kein Internet.
+3. Öffne die heruntergeladene Datei am Computer per Doppelklick im Browser.
 
-Auf dem iPhone funktioniert die heruntergeladene Datei in der Vorschau wahrscheinlich nicht.
+Auf dem iPhone funktioniert die heruntergeladene Datei in der Vorschau wahrscheinlich nicht. Nutze dort den Link oben.
 
 ## Deine Daten
 
