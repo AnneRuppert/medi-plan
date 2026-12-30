@@ -50,9 +50,9 @@ header button:focus-visible{outline-color:#2a1d05}
 #bar{position:sticky;top:8px;z-index:5;max-height:45vh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;padding:12px 16px;border-radius:12px;border:2px solid var(--gold);background:var(--card)}
 #bar span{flex:1 1 220px;overflow-wrap:anywhere}
 #alarm{border:3px solid var(--gap)}
-#guide ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:14px}
-#guide li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px}
-#guide li::before{content:counter(n);grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1d05;font-weight:800;display:grid;place-items:center}
+#guide h3{margin:24px 0 8px;font-size:17px}#guide ul{margin:0;padding-left:20px;list-style:disc;color:var(--mut);display:grid;gap:8px}#guide ul li{display:list-item}#guide ul li::before{content:none}#guide ol{margin:12px 0 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:14px}
+#guide ol li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px}
+#guide ol li::before{content:counter(n);grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1d05;font-weight:800;display:grid;place-items:center}
 #guide li b{align-self:center;font-size:17px}#guide li span{color:var(--mut)}
 #exb{border:3px solid var(--gold)}#exb p{color:var(--ink)}
 #sort{margin-top:12px}#sort[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1d05}
@@ -169,7 +169,14 @@ dialog .q{margin:16px 0 6px;font-weight:700}
 <li><b>Zeiten ablesen</b><span>Der Plan sucht nach jeder Änderung von selbst passende Uhrzeiten. Passt etwas nicht zusammen, zeigt er, woran es liegt.</span></li>
 <li><b>Anpassen und weitergeben</b><span>In der Zeitleiste lässt sich jede Gabe verschieben. Unten kannst du den Plan herunterladen oder kopieren, in der heruntergeladenen Datei auch drucken.</span></li></ol>
 <p class="pre" id="gw" hidden>Die Pläne bleiben nur in diesem Browser auf diesem Gerät. Sichere wichtige Pläne unten als Datei.</p>
-<div class="acts"><button class="pri" id="first">Erstes Mittel eintragen</button><button id="demo">Beispiel ansehen</button></div></section>
+<div class="acts"><button class="pri" id="first">Erstes Mittel eintragen</button><button id="demo">Beispiel ansehen</button></div>
+<h3>So rechnet der Plan</h3>
+<ul><li>Er probiert sehr viele Uhrzeiten durch. Zuerst zählen die zwingenden Bedingungen, dann „Muss“, dann die Wünsche.</li>
+<li>Mittel, die 2× täglich gegeben werden, verteilt er von sich aus auf 12 Stunden Abstand. Zwingende und Muss-Bedingungen und festgehaltene Zeiten gehen vor.</li>
+<li>Festgehaltene Zeiten ändert er nicht. Auch eine Gabe, die du in der Zeitleiste verschiebst, bleibt danach fest.</li>
+<li>Ausgeschaltete Mittel und Gaben zählen nicht mit.</li>
+<li>Die Zeile „Wirkung“ beruht auf der Wirkdauer, die du einträgst. Das ist ein Richtwert. Mit „Zeiten danach ausrichten“ sucht der Plan Zeiten mit möglichst wenig Rot. Alle Bedingungen und Wünsche gehen dabei vor.</li>
+<li>Findet er keine Lösung, zeigt er die Widersprüche in der Zeitleiste und unter „Alle Bedingungen“.</li></ul></section>
 <section class="box noprint" id="who"><label for="pname"><b>Für welches Tier ist der Plan?</b></label><input id="pname" maxlength="80" autocomplete="off" placeholder="z. B. Name des Tieres">
 <div id="swbox" hidden><label for="plans"><b>Gespeicherte Pläne</b></label><select id="plans"></select></div>
 <div class="acts"><button id="newp">+ Plan für ein weiteres Tier</button></div></section>
@@ -859,7 +866,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 &lt;https://www.gnu.org/licenses/&gt;.
 </pre></details></div>
 </section>
-<p class="note">Mittel, die 2× täglich gegeben werden, verteilt der Plan von sich aus auf 12 Stunden Abstand. Eine Muss-Bedingung oder eine festgehaltene Zeit geht vor. So rechnet der Plan: Er probiert sehr viele Uhrzeiten durch und nimmt die, bei denen alle Muss-Bedingungen eingehalten sind und möglichst viele Wünsche. Er kennt nur, was hier eingetragen ist. Wechselwirkungen, Höchstmengen oder fehlende Bedingungen erkennt er nicht. Die Wirkdauer ist ein eingetragener Richtwert. Neue Zeiten müssen vor der Umstellung mit der Tierarztpraxis abgesprochen sein.<br>© 2026 Anne Ruppert · Lizenz: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">GNU AGPL v3.0</a></p>
+<p class="note">Der Plan kennt nur, was hier eingetragen ist. Wechselwirkungen, Höchstmengen oder fehlende Bedingungen erkennt er nicht. Neue Zeiten müssen vor der Umstellung mit der Tierarztpraxis abgesprochen sein.<br>© 2026 Anne Ruppert · Lizenz: <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">GNU AGPL v3.0</a></p>
 </main>
 <dialog id="dlg" aria-labelledby="dh"><form id="frm" novalidate></form></dialog>
 </div>
